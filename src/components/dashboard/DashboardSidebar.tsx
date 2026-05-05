@@ -1,0 +1,239 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
+import {
+  LayoutGrid,
+  FolderOpen,
+  FileText,
+  Users,
+  Settings,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Network,
+  MessageSquare,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Separator } from "@/components/ui/separator";
+
+// ── Nav items (project-level) ──────────────────────────
+const PROJECT_NAV = [
+  { href: "", label: "Overview", icon: LayoutGrid },
+  { href: "/repositories", label: "Repositories", icon: FolderOpen },
+  { href: "/documents", label: "Documents", icon: FileText },
+  { href: "/members", label: "Members", icon: Users },
+  { href: "/settings", label: "Settings", icon: Settings },
+];
+
+// ── Stub project list (will come from TanStack Query) ──
+const STUB_PROJECTS = [
+  { id: "proj-1", name: "acme-monorepo", repoCount: 5 },
+  { id: "proj-2", name: "frontend-app", repoCount: 2 },
+];
+
+interface DashboardSidebarProps {
+  collapsed: boolean;
+  onToggle: () => void;
+  mobileOpen: boolean;
+  onMobileClose: () => void;
+}
+
+export function DashboardSidebar({
+  collapsed,
+  onToggle,
+  mobileOpen,
+  onMobileClose,
+}: DashboardSidebarProps) {
+  const pathname = usePathname();
+
+  // Extract current projectId from URL
+  const projectIdMatch = pathname.match(/\/projects\/([^/]+)/);
+  const activeProjectId = projectIdMatch?.[1];
+
+  return (
+    <TooltipProvider delay={100}>
+      <aside
+        role="navigation"
+        aria-label="Sidebar"
+        className={cn(
+          // Desktop
+          "hidden md:flex flex-col flex-shrink-0 h-screen",
+          "bg-[var(--sidebar)] border-r border-[var(--sidebar-border)]",
+          "transition-all duration-250 ease-[cubic-bezier(0.4,0,0.2,1)]",
+          collapsed ? "w-[60px]" : "w-[220px]",
+          // Mobile
+          "max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:flex",
+          !mobileOpen && "max-md:hidden"
+        )}
+      >
+        {/* ── Logo row ── */}
+        <div
+          className={cn(
+            "flex items-center h-14 px-3 border-b border-[var(--sidebar-border)]",
+            collapsed ? "justify-center" : "justify-between"
+          )}
+        >
+          {collapsed ? (
+            <Tooltip>
+              <TooltipTrigger render={<Link href="/projects" aria-label="Audoclyphia home" onClick={onMobileClose} />} />
+              <TooltipContent side="right">Audoclyphia</TooltipContent>
+            </Tooltip>
+          ) : (
+            <Link href="/projects" aria-label="Audoclyphia home" onClick={onMobileClose}>
+              <AnimatedLogo size="sm" />
+            </Link>
+          )}
+        </div>
+
+        {/* ── Projects section ── */}
+        <div className="flex-1 overflow-y-auto py-4 flex flex-col gap-1">
+          {/* Section label */}
+          {!collapsed && (
+            <div className="px-3 mb-1">
+              <span className="font-sans text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">
+                Projects
+              </span>
+            </div>
+          )}
+
+          {/* Project list */}
+          {STUB_PROJECTS.map((project) => {
+            const isActive = activeProjectId === project.id;
+            return (
+              <div key={project.id}>
+                {/* Project link */}
+                <SidebarItem
+                  href={`/projects/${project.id}`}
+                  icon={Network}
+                  label={project.name}
+                  collapsed={collapsed}
+                  active={isActive}
+                  onClick={onMobileClose}
+                />
+
+                {/* Sub-nav when project is active */}
+                {isActive && !collapsed && (
+                  <div className="ml-6 mt-0.5 flex flex-col gap-0.5 border-l border-[var(--sidebar-border)] pl-3">
+                    {PROJECT_NAV.map((nav) => {
+                      const fullHref = `/projects/${project.id}${nav.href}`;
+                      const navActive = nav.href === ""
+                        ? pathname === `/projects/${project.id}`
+                        : pathname.startsWith(fullHref);
+                      return (
+                        <Link
+                          key={nav.href}
+                          href={fullHref}
+                          onClick={onMobileClose}
+                          className={cn(
+                            "flex items-center gap-2 px-2 py-1.5 rounded-md text-xs font-sans font-medium",
+                            "transition-colors duration-150",
+                            navActive
+                              ? "text-[var(--sidebar-primary)] bg-[var(--sidebar-primary)]/10"
+                              : "text-[var(--sidebar-foreground)]/60 hover:text-[var(--sidebar-foreground)] hover:bg-[var(--sidebar-accent)]"
+                          )}
+                        >
+                          <nav.icon size={13} strokeWidth={1.75} />
+                          {nav.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          {/* New project button */}
+          {collapsed ? (
+            <Tooltip>
+              <TooltipTrigger render={<button
+                  className="mx-auto mt-2 p-2 rounded-lg border border-dashed border-[var(--sidebar-border)] text-muted-foreground hover:text-[var(--teal)] hover:border-[var(--teal)]/30 transition-all duration-200 cursor-pointer"
+                  aria-label="Create new project"
+                />} />
+              <TooltipContent side="right">New Project</TooltipContent>
+            </Tooltip>
+          ) : (
+            <Link
+              href="/projects/new"
+              className={cn(
+                "mx-3 mt-2 flex items-center gap-2 px-3 py-2 rounded-lg",
+                "border border-dashed border-[var(--sidebar-border)]",
+                "text-muted-foreground text-xs font-sans font-medium",
+                "hover:text-[var(--teal)] hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5",
+                "transition-all duration-200 cursor-pointer"
+              )}
+              onClick={onMobileClose}
+            >
+              <Plus size={13} />
+              New project
+            </Link>
+          )}
+        </div>
+
+        {/* ── Bottom — toggle + user hint ── */}
+        <div className="border-t border-[var(--sidebar-border)] p-2">
+          {/* Collapse toggle (desktop only) */}
+          <button
+            onClick={onToggle}
+            className="hidden md:flex w-full items-center justify-center p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-[var(--sidebar-accent)] transition-all duration-200 cursor-pointer"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+          </button>
+        </div>
+      </aside>
+    </TooltipProvider>
+  );
+}
+
+/* ── Reusable sidebar nav item ── */
+function SidebarItem({
+  href,
+  icon: Icon,
+  label,
+  collapsed,
+  active,
+  onClick,
+}: {
+  href: string;
+  icon: React.ElementType;
+  label: string;
+  collapsed: boolean;
+  active?: boolean;
+  onClick?: () => void;
+}) {
+  const link = (
+    <Link
+      href={href}
+      onClick={onClick}
+      className={cn(
+        "flex items-center gap-2.5 px-3 py-2 rounded-lg mx-1.5",
+        "text-xs font-sans font-medium",
+        "transition-all duration-150",
+        collapsed && "justify-center",
+        active
+          ? "bg-[var(--sidebar-primary)]/12 text-[var(--sidebar-primary)]"
+          : "text-[var(--sidebar-foreground)]/70 hover:text-[var(--sidebar-foreground)] hover:bg-[var(--sidebar-accent)]"
+      )}
+      aria-current={active ? "page" : undefined}
+    >
+      <Icon size={15} strokeWidth={1.75} className="flex-shrink-0" />
+      {!collapsed && <span className="truncate">{label}</span>}
+    </Link>
+  );
+
+  if (collapsed) {
+    return (
+      <Tooltip>
+        <TooltipTrigger render={link} />
+        <TooltipContent side="right">{label}</TooltipContent>
+      </Tooltip>
+    );
+  }
+
+  return link;
+}
