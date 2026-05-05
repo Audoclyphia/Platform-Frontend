@@ -19,6 +19,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Separator } from "@/components/ui/separator";
+import { useUIStore } from "@/stores";
+import { useProjects } from "@/hooks/use-projects";
 
 // ── Nav items (project-level) ──────────────────────────
 const PROJECT_NAV = [
@@ -29,25 +31,16 @@ const PROJECT_NAV = [
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
-// ── Stub project list (will come from TanStack Query) ──
-const STUB_PROJECTS = [
-  { id: "proj-1", name: "acme-monorepo", repoCount: 5 },
-  { id: "proj-2", name: "frontend-app", repoCount: 2 },
-];
-
-interface DashboardSidebarProps {
-  collapsed: boolean;
-  onToggle: () => void;
-  mobileOpen: boolean;
-  onMobileClose: () => void;
-}
-
-export function DashboardSidebar({
-  collapsed,
-  onToggle,
-  mobileOpen,
-  onMobileClose,
-}: DashboardSidebarProps) {
+export function DashboardSidebar() {
+  const { data: projects } = useProjects();
+  const {
+    sidebarOpen,
+    toggleSidebar,
+    mobileSidebarOpen,
+    setMobileSidebarOpen,
+  } = useUIStore();
+  const collapsed = !sidebarOpen;
+  
   const pathname = usePathname();
 
   // Extract current projectId from URL
@@ -67,7 +60,7 @@ export function DashboardSidebar({
           collapsed ? "w-[60px]" : "w-[220px]",
           // Mobile
           "max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:flex",
-          !mobileOpen && "max-md:hidden"
+          !mobileSidebarOpen && "max-md:hidden"
         )}
       >
         {/* ── Logo row ── */}
@@ -79,11 +72,11 @@ export function DashboardSidebar({
         >
           {collapsed ? (
             <Tooltip>
-              <TooltipTrigger render={<Link href="/projects" aria-label="Audoclyphia home" onClick={onMobileClose} />} />
+              <TooltipTrigger render={<Link href="/projects" aria-label="Audoclyphia home" onClick={() => setMobileSidebarOpen(false)} />} />
               <TooltipContent side="right">Audoclyphia</TooltipContent>
             </Tooltip>
           ) : (
-            <Link href="/projects" aria-label="Audoclyphia home" onClick={onMobileClose}>
+            <Link href="/projects" aria-label="Audoclyphia home" onClick={() => setMobileSidebarOpen(false)}>
               <AnimatedLogo size="sm" />
             </Link>
           )}
@@ -101,7 +94,7 @@ export function DashboardSidebar({
           )}
 
           {/* Project list */}
-          {STUB_PROJECTS.map((project) => {
+          {projects?.map((project) => {
             const isActive = activeProjectId === project.id;
             return (
               <div key={project.id}>
@@ -112,7 +105,7 @@ export function DashboardSidebar({
                   label={project.name}
                   collapsed={collapsed}
                   active={isActive}
-                  onClick={onMobileClose}
+                  onClick={() => setMobileSidebarOpen(false)}
                 />
 
                 {/* Sub-nav when project is active */}
@@ -127,7 +120,7 @@ export function DashboardSidebar({
                         <Link
                           key={nav.href}
                           href={fullHref}
-                          onClick={onMobileClose}
+                          onClick={() => setMobileSidebarOpen(false)}
                           className={cn(
                             "flex items-center gap-2 px-2 py-1.5 rounded-md text-xs font-sans font-medium",
                             "transition-colors duration-150",
@@ -166,7 +159,7 @@ export function DashboardSidebar({
                 "hover:text-[var(--teal)] hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5",
                 "transition-all duration-200 cursor-pointer"
               )}
-              onClick={onMobileClose}
+              onClick={() => setMobileSidebarOpen(false)}
             >
               <Plus size={13} />
               New project
@@ -178,7 +171,7 @@ export function DashboardSidebar({
         <div className="border-t border-[var(--sidebar-border)] p-2">
           {/* Collapse toggle (desktop only) */}
           <button
-            onClick={onToggle}
+            onClick={toggleSidebar}
             className="hidden md:flex w-full items-center justify-center p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-[var(--sidebar-accent)] transition-all duration-200 cursor-pointer"
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >

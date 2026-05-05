@@ -12,6 +12,7 @@ import { GlowBadge } from "@/components/effects/TextEffects";
 import { cn } from "@/lib/utils";
 import { Eye, EyeOff, Loader2, ArrowRight, Check } from "lucide-react";
 import { Github } from "@/components/ui/social-icons";
+import { signIn } from "next-auth/react";
 
 const signupSchema = z
   .object({
@@ -86,10 +87,30 @@ export default function SignupPage() {
   async function onSubmit(data: SignupFormData) {
     setIsLoading(true);
     try {
-      // TODO: call POST /auth/signup
-      await new Promise((r) => setTimeout(r, 1200)); // stub
-    } catch {
-      setError("root", { message: "An account with this email already exists." });
+      // First call our backend to create the account
+      const res = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: data.email,
+          password: data.password,
+          displayName: data.displayName,
+        }),
+      });
+
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.detail || "Signup failed");
+      }
+
+      // If signup successful, sign in automatically
+      await signIn("credentials", {
+        email: data.email,
+        password: data.password,
+        callbackUrl: "/projects",
+      });
+    } catch (error: any) {
+      setError("root", { message: error.message || "An error occurred during signup." });
     } finally {
       setIsLoading(false);
     }
@@ -124,7 +145,10 @@ export default function SignupPage() {
           <Button
             variant="outline"
             className="w-full border-[var(--border)] hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5 transition-all duration-200 font-sans font-medium gap-3 h-11 cursor-pointer"
-            onClick={() => setOauthLoading("google")}
+            onClick={() => {
+              setOauthLoading("google");
+              signIn("google", { callbackUrl: "/projects" });
+            }}
             disabled={!!oauthLoading || isLoading}
             id="btn-google-signup"
           >
@@ -134,7 +158,10 @@ export default function SignupPage() {
           <Button
             variant="outline"
             className="w-full border-[var(--border)] hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5 transition-all duration-200 font-sans font-medium gap-3 h-11 cursor-pointer"
-            onClick={() => setOauthLoading("github")}
+            onClick={() => {
+              setOauthLoading("github");
+              signIn("github", { callbackUrl: "/projects" });
+            }}
             disabled={!!oauthLoading || isLoading}
             id="btn-github-signup"
           >

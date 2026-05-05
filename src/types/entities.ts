@@ -1,0 +1,134 @@
+// ─────────────────────────────────────────────
+//  Domain entity types — Audoclyphia frontend
+//  Source of truth: PRD §14 + Backend API v1.0
+// ─────────────────────────────────────────────
+
+export interface User {
+  id: string;
+  email: string;
+  displayName: string | null;
+  avatarUrl: string | null;
+  createdAt: string;
+}
+
+// ── Projects ──────────────────────────────────
+
+export interface Project {
+  id: string;
+  name: string;
+  description: string | null;
+  isPublic: boolean;
+  publicUrlSlug: string | null;
+  ownerId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateProjectBody {
+  name: string;
+  description?: string;
+  isPublic?: boolean;
+  publicUrlSlug?: string;
+  repositoryIds?: number[]; // github repo IDs to add immediately
+}
+
+export interface UpdateProjectBody {
+  name?: string;
+  description?: string;
+  isPublic?: boolean;
+  publicUrlSlug?: string;
+}
+
+// ── Repositories ──────────────────────────────
+
+export type RepoStatus =
+  | "pending"
+  | "indexing"
+  | "indexed"
+  | "error"
+  | "suspended";
+
+export interface Repository {
+  id: string;
+  projectId: string;
+  githubRepoId: number;
+  fullName: string; // "owner/repo-name"
+  defaultBranch: string;
+  status: RepoStatus;
+  lastSyncedAt: string | null;
+  installationId: number;
+}
+
+export interface AvailableRepo {
+  githubRepoId: number;
+  fullName: string;
+  defaultBranch: string;
+  isPrivate: boolean;
+  installationId: number;
+}
+
+export interface AddRepositoryBody {
+  githubRepoId: number;
+  installationId: number;
+}
+
+// ── Documentation ─────────────────────────────
+
+export type DocType =
+  | "readme"
+  | "api"
+  | "uml"
+  | "changelog"
+  | "inline_comments";
+
+export interface GeneratedDocument {
+  id: string;
+  repoId: string;
+  projectId: string;
+  docType: DocType;
+  format: string; // "markdown" | "yaml" | "svg" etc.
+  content: string;
+  commitSha: string | null;
+  generatedAt: string;
+}
+
+export interface DocumentationConfig {
+  repoId: string;
+  config: Record<string, unknown>;
+}
+
+// ── Members ───────────────────────────────────
+
+export type MemberRole = "owner" | "admin" | "member";
+
+export interface ProjectMember {
+  userId: string;
+  projectId: string;
+  role: MemberRole;
+  user: User;
+  joinedAt: string;
+}
+
+export interface InviteMemberBody {
+  email: string;
+  role?: MemberRole;
+}
+
+export interface UpdateMemberRoleBody {
+  role: MemberRole;
+}
+
+// ── Pagination ────────────────────────────────
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
+}

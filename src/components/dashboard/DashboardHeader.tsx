@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,11 +25,10 @@ import {
   Sun,
   Moon,
 } from "lucide-react";
-import { useTheme } from "next-themes";
+import { useTheme } from "@/components/providers/ThemeProvider";
+import { useSession, signOut } from "next-auth/react";
 
-interface DashboardHeaderProps {
-  onMobileMenuToggle: () => void;
-}
+import { useUIStore } from "@/stores";
 
 // Breadcrumb from pathname
 function useBreadcrumbs() {
@@ -42,25 +41,35 @@ function useBreadcrumbs() {
     path += `/${seg}`;
     // Humanize segment
     const label = seg
+      .replace(/^(proj|repo)-[a-z0-9]+$/, "Project") // stub ID masking first!
       .replace(/[-_]/g, " ")
       .replace(/([a-z])([A-Z])/g, "$1 $2")
-      .replace(/^(proj|repo)-[a-z0-9]+$/, "Project") // stub ID masking
       .replace(/\b\w/g, (c) => c.toUpperCase());
     crumbs.push({ label, href: path });
   }
   return crumbs;
 }
 
-export function DashboardHeader({ onMobileMenuToggle }: DashboardHeaderProps) {
+export function DashboardHeader() {
+  const { data: session } = useSession();
   const crumbs = useBreadcrumbs();
   const { theme, setTheme } = useTheme();
-  const [searchOpen, setSearchOpen] = useState(false);
+  const { setMobileSidebarOpen, openSearch } = useUIStore();
+
+  const user = session?.user;
+  const initials = user?.name
+    ? user.name
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+    : "??";
 
   return (
     <header className="flex items-center h-14 px-4 gap-3 border-b border-[var(--border)] bg-background/95 backdrop-blur-sm flex-shrink-0 sticky top-0 z-20">
       {/* Mobile hamburger */}
       <button
-        onClick={onMobileMenuToggle}
+        onClick={() => setMobileSidebarOpen(true)}
         className="md:hidden p-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer rounded-md hover:bg-muted"
         aria-label="Toggle navigation menu"
       >
@@ -103,7 +112,7 @@ export function DashboardHeader({ onMobileMenuToggle }: DashboardHeaderProps) {
       <div className="flex items-center gap-1.5">
         {/* ⌘K search trigger */}
         <button
-          onClick={() => setSearchOpen(true)}
+          onClick={openSearch}
           className={cn(
             "hidden sm:flex items-center gap-2 h-8 px-3 rounded-lg",
             "border border-[var(--border)] bg-[var(--input)]",
@@ -122,7 +131,7 @@ export function DashboardHeader({ onMobileMenuToggle }: DashboardHeaderProps) {
 
         {/* Mobile search icon only */}
         <button
-          onClick={() => setSearchOpen(true)}
+          onClick={openSearch}
           className="sm:hidden p-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer rounded-md hover:bg-muted"
           aria-label="Search"
         >
@@ -159,8 +168,11 @@ export function DashboardHeader({ onMobileMenuToggle }: DashboardHeaderProps) {
               id="user-menu-trigger"
             />} >
               <Avatar className="w-7 h-7">
+                {user?.image && (
+                  <AvatarImage src={user.image} alt={user.name || "User avatar"} />
+                )}
                 <AvatarFallback className="bg-[var(--teal)]/15 text-[var(--teal)] text-xs font-sans font-semibold">
-                  DS
+                  {initials}
                 </AvatarFallback>
               </Avatar>
           </DropdownMenuTrigger>
@@ -168,8 +180,12 @@ export function DashboardHeader({ onMobileMenuToggle }: DashboardHeaderProps) {
           <DropdownMenuContent align="end" className="w-48 font-sans text-sm">
             {/* User info */}
             <div className="px-3 py-2 border-b border-[var(--border)]">
-              <p className="font-medium text-foreground text-xs truncate">Daniel Sameh</p>
-              <p className="text-[10px] text-muted-foreground truncate">daniel@example.com</p>
+              <p className="font-medium text-foreground text-xs truncate">
+                {user?.name || "User"}
+              </p>
+              <p className="text-[10px] text-muted-foreground truncate">
+                {user?.email || "No email"}
+              </p>
             </div>
 
             <DropdownMenuItem render={<Link href="/settings" className="flex items-center gap-2 cursor-pointer" />}>
@@ -187,6 +203,7 @@ export function DashboardHeader({ onMobileMenuToggle }: DashboardHeaderProps) {
             <DropdownMenuItem
               className="flex items-center gap-2 text-red-400 focus:text-red-400 cursor-pointer"
               id="btn-logout"
+              onClick={() => signOut({ callbackUrl: "/" })}
             >
               <LogOut size={13} />
               Sign out

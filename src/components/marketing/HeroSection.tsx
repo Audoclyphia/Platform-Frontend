@@ -46,7 +46,7 @@ export function HeroSection() {
       aria-label="Hero"
     >
       <Particles
-        particleCount={70}
+        particleCount={100}
         particleColors={["#0ABEB4", "#E8A84C", "#BFAD93"]}
         speed={0.03}
         particleBaseSize={150}

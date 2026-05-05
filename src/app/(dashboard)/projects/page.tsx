@@ -1,10 +1,41 @@
-import type { Metadata } from "next";
+"use client";
 
-export const metadata: Metadata = {
-  title: "Projects",
-};
+import { useProjects } from "@/hooks/use-projects";
+import { Loader2, Plus, Network, ExternalLink } from "lucide-react";
+import Link from "next/link";
+import { formatDistanceToNow } from "date-fns";
 
 export default function ProjectsPage() {
+  const { data: projects, isLoading, error } = useProjects();
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+        <Loader2 className="h-8 w-8 animate-spin text-[var(--teal)]" />
+        <p className="font-sans text-sm text-muted-foreground italic">
+          Indexing your projects...
+        </p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-8 text-center">
+        <h2 className="font-serif text-xl text-red-400 mb-2">Connection Error</h2>
+        <p className="font-sans text-sm text-muted-foreground mb-6">
+          We couldn&apos;t reach the backend service.
+        </p>
+        <button 
+          onClick={() => window.location.reload()}
+          className="px-4 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg transition-colors font-sans text-sm"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-8">
       {/* Page header */}
@@ -17,75 +48,47 @@ export default function ProjectsPage() {
         </div>
       </div>
 
-      {/* Placeholder grid — will be replaced with real data in Phase 2 */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {[
-          {
-            name: "acme-monorepo",
-            desc: "Main monorepo — 5 services",
-            repos: 5,
-            members: 8,
-            updated: "2 hours ago",
-            status: "indexed",
-          },
-          {
-            name: "frontend-app",
-            desc: "React SPA with design system",
-            repos: 2,
-            members: 3,
-            updated: "1 day ago",
-            status: "indexing",
-          },
-        ].map((proj) => (
-          <article
-            key={proj.name}
-            className="group relative rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 hover:border-[var(--teal)]/30 hover:-translate-y-0.5 hover:shadow-[0_0_24px_rgba(10,190,180,0.06)] transition-all duration-300 cursor-pointer"
+        {projects?.map((proj) => (
+          <Link
+            key={proj.id}
+            href={`/projects/${proj.id}`}
+            className="group relative rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 hover:border-[var(--teal)]/30 hover:-translate-y-0.5 hover:shadow-[0_0_24px_rgba(10,190,180,0.06)] transition-all duration-300 cursor-pointer flex flex-col"
           >
             <div className="flex items-start justify-between mb-4">
               <h2 className="font-serif text-lg text-foreground truncate max-w-[160px]">
                 {proj.name}
               </h2>
-              <span
-                className={
-                  proj.status === "indexed"
-                    ? "status-indexed text-[10px] px-2 py-0.5 rounded-full font-mono"
-                    : "status-indexing text-[10px] px-2 py-0.5 rounded-full font-mono"
-                }
-              >
-                {proj.status}
+              <span className={proj.isPublic ? "status-indexed text-[10px] px-2 py-0.5 rounded-full font-mono" : "status-indexing text-[10px] px-2 py-0.5 rounded-full font-mono"}>
+                {proj.isPublic ? "public" : "private"}
               </span>
             </div>
-            <p className="font-sans text-sm text-muted-foreground mb-4">
-              {proj.desc}
+            <p className="font-sans text-sm text-muted-foreground mb-4 line-clamp-2">
+              {proj.description || "No description provided."}
             </p>
-            <div className="flex items-center gap-4 text-xs font-mono text-muted-foreground">
-              <span>{proj.repos} repos</span>
-              <span>{proj.members} members</span>
-              <span className="ml-auto">{proj.updated}</span>
+            <div className="flex items-center gap-4 text-xs font-mono text-muted-foreground mt-auto pt-4 border-t border-[var(--border)]/50">
+              <div className="flex items-center gap-1.5">
+                <Network size={12} className="text-[var(--teal)]" />
+                <span>Active</span>
+              </div>
+              <span className="ml-auto">
+                {formatDistanceToNow(new Date(proj.updatedAt), { addSuffix: true })}
+              </span>
             </div>
-          </article>
+          </Link>
         ))}
 
         {/* Create new project card */}
-        <a
+        <Link
           href="/projects/new"
-          className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[var(--border)] p-6 text-muted-foreground hover:text-[var(--teal)] hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5 transition-all duration-200 cursor-pointer min-h-[140px]"
+          className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[var(--border)] p-6 text-muted-foreground hover:text-[var(--teal)] hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5 transition-all duration-200 cursor-pointer min-h-[160px]"
           id="btn-create-project"
         >
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M12 5v14M5 12h14" />
-          </svg>
+          <div className="p-3 rounded-full bg-[var(--border)]/30 group-hover:bg-[var(--teal)]/10 transition-colors">
+            <Plus size={20} />
+          </div>
           <span className="font-sans text-sm font-medium">New project</span>
-        </a>
+        </Link>
       </div>
     </div>
   );

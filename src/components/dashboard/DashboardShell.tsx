@@ -1,27 +1,21 @@
 "use client";
 
-import { useState } from "react";
 import { DashboardSidebar } from "./DashboardSidebar";
 import { DashboardHeader } from "./DashboardHeader";
 import { cn } from "@/lib/utils";
+import { useUIStore } from "@/stores";
 
 interface DashboardShellProps {
   children: React.ReactNode;
 }
 
 export function DashboardShell({ children }: DashboardShellProps) {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const { mobileSidebarOpen, setMobileSidebarOpen } = useUIStore();
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
       {/* Desktop sidebar */}
-      <DashboardSidebar
-        collapsed={!sidebarOpen}
-        onToggle={() => setSidebarOpen((v) => !v)}
-        mobileOpen={mobileSidebarOpen}
-        onMobileClose={() => setMobileSidebarOpen(false)}
-      />
+      <DashboardSidebar />
 
       {/* Mobile overlay */}
       {mobileSidebarOpen && (
@@ -39,9 +33,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
           "transition-all duration-250 ease-[cubic-bezier(0.4,0,0.2,1)]"
         )}
       >
-        <DashboardHeader
-          onMobileMenuToggle={() => setMobileSidebarOpen((v) => !v)}
-        />
+        <DashboardHeader />
 
         {/* Page content */}
         <main

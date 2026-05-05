@@ -12,6 +12,7 @@ import { GlowBadge } from "@/components/effects/TextEffects";
 import { cn } from "@/lib/utils";
 import { Eye, EyeOff, Loader2, ArrowRight } from "lucide-react";
 import { Github } from "@/components/ui/social-icons";
+import { signIn } from "next-auth/react";
 
 const loginSchema = z.object({
   email: z.email("Enter a valid email address"),
@@ -59,10 +60,19 @@ export default function LoginPage() {
   async function onSubmit(data: LoginFormData) {
     setIsLoading(true);
     try {
-      // TODO: call signIn("credentials", data)
-      await new Promise((r) => setTimeout(r, 1000)); // stub
-    } catch {
-      setError("root", { message: "Invalid email or password." });
+      const result = await signIn("credentials", {
+        email: data.email,
+        password: data.password,
+        redirect: false,
+      });
+
+      if (result?.error) {
+        throw new Error("Invalid email or password");
+      }
+
+      window.location.href = "/projects";
+    } catch (error: any) {
+      setError("root", { message: error.message || "Invalid email or password." });
     } finally {
       setIsLoading(false);
     }
@@ -97,7 +107,10 @@ export default function LoginPage() {
           <Button
             variant="outline"
             className="w-full border-[var(--border)] hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5 transition-all duration-200 font-sans font-medium gap-3 h-11 cursor-pointer"
-            onClick={() => setOauthLoading("google")}
+            onClick={() => {
+              setOauthLoading("google");
+              signIn("google", { callbackUrl: "/projects" });
+            }}
             disabled={!!oauthLoading || isLoading}
             id="btn-google-login"
           >
@@ -112,7 +125,10 @@ export default function LoginPage() {
           <Button
             variant="outline"
             className="w-full border-[var(--border)] hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5 transition-all duration-200 font-sans font-medium gap-3 h-11 cursor-pointer"
-            onClick={() => setOauthLoading("github")}
+            onClick={() => {
+              setOauthLoading("github");
+              signIn("github", { callbackUrl: "/projects" });
+            }}
             disabled={!!oauthLoading || isLoading}
             id="btn-github-login"
           >
