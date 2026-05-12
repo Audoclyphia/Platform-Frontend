@@ -1,17 +1,25 @@
 "use client";
 
+import { useState, useEffect, useRef } from "react";
+import { useSearchParams } from "next/navigation";
 import { useGitHubInstallations } from "@/hooks";
 import { Button } from "@/components/ui/button";
 import { Github } from "@/components/ui/social-icons";
 import { Loader2, CheckCircle2, ExternalLink, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { GitHubInstallation } from "@/types";
+import { apiFetch } from "@/lib/api-client";
 
 interface ConnectGitHubStepProps {
   onInstallationFound: (installation: GitHubInstallation) => void;
 }
 
 export function ConnectGitHubStep({ onInstallationFound }: ConnectGitHubStepProps) {
+  const [isPolling, setIsPolling] = useState(false);
+  const [isLinking, setIsLinking] = useState(false);
+  const popupRef = useRef<Window | null>(null);
+  const searchParams = useSearchParams();
+
   const {
     data: installations,
     isLoading,
@@ -20,6 +28,75 @@ export function ConnectGitHubStep({ onInstallationFound }: ConnectGitHubStepProp
   } = useGitHubInstallations(false);
 
   const activeInstallations = installations?.filter((i) => !i.suspendedAt) ?? [];
+
+  // Handle GitHub redirect back to the app with installation_id
+  useEffect(() => {
+    const installationId = searchParams.get("installation_id");
+    const setupAction = searchParams.get("setup_action");
+
+    if (installationId && setupAction === "install" && !isLinking) {
+      setIsLinking(true);
+      const linkInstallation = async () => {
+        try {
+          // This endpoint will connect the installation to the user in the backend
+          await apiFetch(`/github/installations`, {
+            method: "POST",
+            body: JSON.stringify({ installationId: parseInt(installationId, 10),  }),
+          });
+        } catch (error) {
+          console.error("Failed to link installation:", error);
+        } finally {
+          // Close the popup window after the process
+          window.close();
+        }
+      };
+
+      linkInstallation();
+    }
+  }, [searchParams, isLinking]);
+
+  useEffect(() => {
+    if (!isPolling) return;
+
+    const intervalId = setInterval(() => {
+      refetch();
+      if (popupRef.current?.closed) {
+        setIsPolling(false);
+        clearInterval(intervalId);
+      }
+    }, 2000);
+
+    return () => clearInterval(intervalId);
+  }, [isPolling, refetch]);
+
+  // When installation found, we can close the popup if it's still open
+  useEffect(() => {
+    if (activeInstallations.length > 0) {
+      if (popupRef.current && !popupRef.current.closed) {
+        popupRef.current.close();
+      }
+      setIsPolling(false);
+    }
+  }, [activeInstallations.length]);
+
+  const handleInstallClick = () => {
+    const url = `https://github.com/apps/${process.env.NEXT_PUBLIC_GITHUB_APP_SLUG ?? "audoclyphia"}/installations/new`;
+    const width = 800;
+    const height = 700;
+    const left = window.screenX + (window.outerWidth - width) / 2;
+    const top = window.screenY + (window.outerHeight - height) / 2;
+
+    const popup = window.open(
+      url,
+      "github-installation",
+      `width=${width},height=${height},left=${left},top=${top},toolbar=0,scrollbars=1,status=1,resizable=1,location=1,menuBar=0`
+    );
+
+    if (popup) {
+      popupRef.current = popup;
+      setIsPolling(true);
+    }
+  };
 
   // Auto-advance when installation found
   if (activeInstallations.length > 0) {
@@ -119,17 +196,17 @@ export function ConnectGitHubStep({ onInstallationFound }: ConnectGitHubStepProp
       {/* Actions */}
       <div className="flex flex-col items-center gap-3 w-full max-w-sm">
         <Button
-          onClick={() =>
-            window.open(
-              `https://github.com/apps/${process.env.NEXT_PUBLIC_GITHUB_APP_SLUG ?? "audoclyphia"}`,
-              "_blank"
-            )
-          }
+          onClick={handleInstallClick}
           className="w-full bg-[var(--teal)] hover:bg-[var(--teal)]/90 text-[var(--primary-foreground)] font-medium"
           id="btn-install-github-app"
+          disabled={isPolling}
         >
-          <Github className="w-4 h-4 mr-2" />
-          Install GitHub App
+          {isPolling ? (
+            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+          ) : (
+            <Github className="w-4 h-4 mr-2" />
+          )}
+          {isPolling ? "Waiting for installation..." : "Install GitHub App"}
         </Button>
 
         <button
