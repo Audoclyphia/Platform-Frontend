@@ -36,13 +36,13 @@ describe("use-members hooks", () => {
     const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
 
     const { result } = renderHook(() => useInviteMember("proj-1"), { wrapper });
-    result.current.mutate({ email: "test@test.com", role: "Viewer" });
+    result.current.mutate({ email: "test@test.com", role: "member" });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(apiFetch).toHaveBeenCalledWith("/projects/proj-1/members", {
       method: "POST",
-      body: JSON.stringify({ email: "test@test.com", role: "Viewer" }),
+      body: JSON.stringify({ email: "test@test.com", role: "member" }),
     });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["members", "list", "proj-1"] });
   });
@@ -52,13 +52,13 @@ describe("use-members hooks", () => {
     const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
 
     const { result } = renderHook(() => useUpdateMemberRole("proj-1"), { wrapper });
-    result.current.mutate({ userId: "user-1", body: { role: "Admin" } });
+    result.current.mutate({ userId: "user-1", body: { role: "admin" } });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(apiFetch).toHaveBeenCalledWith("/projects/proj-1/members/user-1", {
       method: "PATCH",
-      body: JSON.stringify({ role: "Admin" }),
+      body: JSON.stringify({ role: "admin" }),
     });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["members", "list", "proj-1"] });
   });

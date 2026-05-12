@@ -144,7 +144,7 @@ export default function SignupPage() {
         <div className="flex flex-col gap-3 mb-6">
           <Button
             variant="outline"
-            className="w-full border-[var(--border)] hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5 transition-all duration-200 font-sans font-medium gap-3 h-11 cursor-pointer"
+            className="w-full border-[var(--border)] hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5 transition-all duration-200 font-sans font-medium gap-3 h-11"
             onClick={() => {
               setOauthLoading("google");
               signIn("google", { callbackUrl: "/projects" });
@@ -157,7 +157,7 @@ export default function SignupPage() {
           </Button>
           <Button
             variant="outline"
-            className="w-full border-[var(--border)] hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5 transition-all duration-200 font-sans font-medium gap-3 h-11 cursor-pointer"
+            className="w-full border-[var(--border)] hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5 transition-all duration-200 font-sans font-medium gap-3 h-11"
             onClick={() => {
               setOauthLoading("github");
               signIn("github", { callbackUrl: "/projects" });
@@ -250,7 +250,7 @@ export default function SignupPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -283,7 +283,7 @@ export default function SignupPage() {
               <button
                 type="button"
                 onClick={() => setShowConfirm(!showConfirm)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                 aria-label={showConfirm ? "Hide password" : "Show password"}
               >
                 {showConfirm ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -299,7 +299,7 @@ export default function SignupPage() {
             type="submit"
             id="btn-signup-submit"
             disabled={isLoading || !!oauthLoading}
-            className="w-full h-11 bg-[var(--ember)] text-[var(--accent-foreground)] hover:bg-[var(--ember)]/90 hover:shadow-[0_0_20px_var(--ember-glow)] transition-all duration-200 font-sans font-semibold text-sm group cursor-pointer"
+            className="w-full h-11 bg-[var(--ember)] text-[var(--accent-foreground)] hover:bg-[var(--ember)]/90 hover:shadow-[0_0_20px_var(--ember-glow)] transition-all duration-200 font-sans font-semibold text-sm group"
           >
             {isLoading ? (
               <Loader2 size={16} className="animate-spin" />

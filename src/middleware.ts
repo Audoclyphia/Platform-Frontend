@@ -6,9 +6,12 @@ export default auth((req) => {
   const { pathname } = req.nextUrl;
 
   const isAuthPage = pathname.startsWith("/login") || pathname.startsWith("/signup");
-  const isDashboardPage = pathname.startsWith("/projects") || pathname.startsWith("/dashboard") || pathname.startsWith("/settings");
+  const isProtectedPage = pathname.startsWith("/projects") || 
+                           pathname.startsWith("/dashboard") || 
+                           pathname.startsWith("/settings") ||
+                           pathname.startsWith("/onboarding");
 
-  if (isDashboardPage && !isLoggedIn) {
+  if (isProtectedPage && !isLoggedIn) {
     const loginUrl = new URL("/login", req.nextUrl);
     // Optional: add callbackUrl
     // loginUrl.searchParams.set("callbackUrl", pathname);

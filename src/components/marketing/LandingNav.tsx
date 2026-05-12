@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
 import { buttonVariants } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { UserAccountDropdown } from "@/components/dashboard/UserAccountDropdown";
 
 const NAV_LINKS = [
   { href: "#features", label: "Features" },
@@ -14,6 +16,7 @@ const NAV_LINKS = [
 ];
 
 export function LandingNav() {
+  const { data: session } = useSession();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -50,7 +53,7 @@ export function LandingNav() {
                 href={link.href}
                 className={cn(
                   "text-sm font-sans font-medium text-muted-foreground",
-                  "hover:text-foreground cursor-pointer",
+                  "hover:text-foreground",
                   "transition-colors duration-150",
                   "underline-teal"
                 )}
@@ -63,20 +66,39 @@ export function LandingNav() {
 
         {/* Desktop CTAs */}
         <div className="hidden md:flex items-center gap-3">
-          <Link href="/login" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-            Sign in
-          </Link>
-          <Link
-            href="/signup"
-            className={cn(buttonVariants({ size: "sm" }), "bg-[var(--teal)] text-[var(--primary-foreground)] hover:bg-[var(--teal)]/90 hover:shadow-[0_0_20px_var(--teal-glow)] transition-all duration-200 font-sans font-medium")}
-          >
-            Get started free
-          </Link>
+          {session ? (
+            <>
+              <Link 
+                href="/projects" 
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "sm" }),
+                  "text-[var(--teal)] hover:text-[var(--teal)] hover:bg-[var(--teal)]/5"
+                )}
+              >
+                Dashboard
+              </Link>
+              <div className="pl-2 border-l border-[var(--border)]/60">
+                <UserAccountDropdown align="end" />
+              </div>
+            </>
+          ) : (
+            <>
+              <Link href="/login" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                Sign in
+              </Link>
+              <Link
+                href="/signup"
+                className={cn(buttonVariants({ size: "sm" }), "bg-[var(--teal)] text-[var(--primary-foreground)] hover:bg-[var(--teal)]/90 hover:shadow-[0_0_20px_var(--teal-glow)] transition-all duration-200 font-sans font-medium")}
+              >
+                Get started free
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile menu toggle */}
         <button
-          className="md:hidden p-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+          className="md:hidden p-2 text-muted-foreground hover:text-foreground transition-colors"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}
@@ -105,15 +127,38 @@ export function LandingNav() {
             ))}
           </ul>
           <div className="mt-6 flex flex-col gap-3">
-            <Link href="/login" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "w-full")}>
-              Sign in
-            </Link>
-            <Link
-              href="/signup"
-              className={cn(buttonVariants({ size: "sm" }), "w-full bg-[var(--teal)] text-[var(--primary-foreground)] hover:bg-[var(--teal)]/90")}
-            >
-              Get started free
-            </Link>
+            {session ? (
+              <>
+                <Link 
+                  href="/projects" 
+                  className={cn(buttonVariants({ size: "sm" }), "w-full bg-[var(--teal)] text-[var(--primary-foreground)]")}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Go to Dashboard
+                </Link>
+                <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-muted/30 border border-[var(--border)]/60">
+                  <UserAccountDropdown showLabel={true} />
+                  <span className="text-xs text-muted-foreground truncate flex-1">Account settings</span>
+                </div>
+              </>
+            ) : (
+              <>
+                <Link 
+                  href="/login" 
+                  className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "w-full")}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/signup"
+                  className={cn(buttonVariants({ size: "sm" }), "w-full bg-[var(--teal)] text-[var(--primary-foreground)] hover:bg-[var(--teal)]/90")}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Get started free
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}

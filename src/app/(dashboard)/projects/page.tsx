@@ -1,19 +1,31 @@
 "use client";
 
 import { useProjects } from "@/hooks/use-projects";
-import { Loader2, Plus, Network, ExternalLink } from "lucide-react";
+import { useGitHubInstallations } from "@/hooks/use-github";
+import { Loader2, Plus, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { formatDistanceToNow } from "date-fns";
+import { ProjectCard } from "@/components/projects/ProjectCard";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function ProjectsPage() {
-  const { data: projects, isLoading, error } = useProjects();
+  const router = useRouter();
+  const { data: projects, isLoading: isLoadingProjects, error } = useProjects();
+  const { data: installations, isLoading: isLoadingInstallations } = useGitHubInstallations();
 
-  if (isLoading) {
+  // Redirect to onboarding if no installations found (Phase 1 logic)
+  useEffect(() => {
+    if (!isLoadingInstallations && installations && installations.length === 0) {
+      router.push("/onboarding");
+    }
+  }, [installations, isLoadingInstallations, router]);
+
+  if (isLoadingProjects || isLoadingInstallations) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
         <Loader2 className="h-8 w-8 animate-spin text-[var(--teal)]" />
         <p className="font-sans text-sm text-muted-foreground italic">
-          Indexing your projects...
+          Fetching your documentation universe...
         </p>
       </div>
     );
@@ -21,10 +33,10 @@ export default function ProjectsPage() {
 
   if (error) {
     return (
-      <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-8 text-center">
+      <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-8 text-center max-w-md mx-auto mt-20">
         <h2 className="font-serif text-xl text-red-400 mb-2">Connection Error</h2>
         <p className="font-sans text-sm text-muted-foreground mb-6">
-          We couldn&apos;t reach the backend service.
+          We couldn&apos;t reach the backend service. Please check your connection or try again later.
         </p>
         <button 
           onClick={() => window.location.reload()}
@@ -36,60 +48,71 @@ export default function ProjectsPage() {
     );
   }
 
+  // Handle zero installations (redirecting, but show placeholder just in case)
+  if (installations?.length === 0) {
+    return null;
+  }
+
+  const hasProjects = projects && projects.length > 0;
+
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-8 animate-in fade-in duration-500">
       {/* Page header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl text-foreground">Projects</h1>
+          <h1 className="font-serif text-4xl text-foreground">Projects</h1>
           <p className="font-sans text-sm text-muted-foreground mt-1">
-            All your connected repositories and documentation projects.
+            Manage your documentation ecosystems and linked repositories.
           </p>
         </div>
-      </div>
-
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {projects?.map((proj) => (
+        {hasProjects && (
           <Link
-            key={proj.id}
-            href={`/projects/${proj.id}`}
-            className="group relative rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 hover:border-[var(--teal)]/30 hover:-translate-y-0.5 hover:shadow-[0_0_24px_rgba(10,190,180,0.06)] transition-all duration-300 cursor-pointer flex flex-col"
+            href="/projects/new"
+            className="flex items-center gap-2 px-4 py-2 bg-[var(--teal)] hover:bg-[var(--teal)]/90 text-[var(--primary-foreground)] rounded-lg transition-all text-sm font-medium shadow-[0_0_20px_rgba(10,190,180,0.15)]"
           >
-            <div className="flex items-start justify-between mb-4">
-              <h2 className="font-serif text-lg text-foreground truncate max-w-[160px]">
-                {proj.name}
-              </h2>
-              <span className={proj.isPublic ? "status-indexed text-[10px] px-2 py-0.5 rounded-full font-mono" : "status-indexing text-[10px] px-2 py-0.5 rounded-full font-mono"}>
-                {proj.isPublic ? "public" : "private"}
-              </span>
-            </div>
-            <p className="font-sans text-sm text-muted-foreground mb-4 line-clamp-2">
-              {proj.description || "No description provided."}
-            </p>
-            <div className="flex items-center gap-4 text-xs font-mono text-muted-foreground mt-auto pt-4 border-t border-[var(--border)]/50">
-              <div className="flex items-center gap-1.5">
-                <Network size={12} className="text-[var(--teal)]" />
-                <span>Active</span>
-              </div>
-              <span className="ml-auto">
-                {formatDistanceToNow(new Date(proj.updatedAt), { addSuffix: true })}
-              </span>
-            </div>
+            <Plus size={16} />
+            New Project
           </Link>
-        ))}
-
-        {/* Create new project card */}
-        <Link
-          href="/projects/new"
-          className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[var(--border)] p-6 text-muted-foreground hover:text-[var(--teal)] hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5 transition-all duration-200 cursor-pointer min-h-[160px]"
-          id="btn-create-project"
-        >
-          <div className="p-3 rounded-full bg-[var(--border)]/30 group-hover:bg-[var(--teal)]/10 transition-colors">
-            <Plus size={20} />
-          </div>
-          <span className="font-sans text-sm font-medium">New project</span>
-        </Link>
+        )}
       </div>
+
+      {!hasProjects ? (
+        <div className="flex flex-col items-center justify-center py-20 px-6 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)]/50 text-center space-y-6">
+          <div className="w-16 h-16 rounded-2xl bg-[var(--teal)]/10 flex items-center justify-center text-[var(--teal)]">
+            <Plus size={32} />
+          </div>
+          <div className="space-y-2 max-w-sm">
+            <h3 className="font-serif text-2xl text-foreground">No projects yet</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              You have GitHub installations connected, but haven&apos;t created a project to start documenting them.
+            </p>
+          </div>
+          <Link
+            href="/projects/new"
+            className="flex items-center gap-2 px-8 py-3 bg-[var(--teal)] hover:bg-[var(--teal)]/90 text-[var(--primary-foreground)] rounded-xl transition-all font-medium shadow-[0_10px_30px_rgba(10,190,180,0.2)]"
+          >
+            Create your first project
+            <ArrowRight size={18} />
+          </Link>
+        </div>
+      ) : (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {projects.map((proj) => (
+            <ProjectCard key={proj.id} project={proj} />
+          ))}
+
+          {/* Create new project card (mini version) */}
+          <Link
+            href="/projects/new"
+            className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[var(--border)] p-6 text-muted-foreground hover:text-[var(--teal)] hover:border-[var(--teal)]/40 hover:bg-[var(--teal)]/5 transition-all duration-300 min-h-[220px]"
+          >
+            <div className="p-3 rounded-full bg-[var(--border)]/30 group-hover:bg-[var(--teal)]/10 transition-colors">
+              <Plus size={24} />
+            </div>
+            <span className="font-sans text-sm font-medium">Add another project</span>
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

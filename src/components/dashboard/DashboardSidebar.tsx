@@ -144,7 +144,7 @@ export function DashboardSidebar() {
           {collapsed ? (
             <Tooltip>
               <TooltipTrigger render={<button
-                  className="mx-auto mt-2 p-2 rounded-lg border border-dashed border-[var(--sidebar-border)] text-muted-foreground hover:text-[var(--teal)] hover:border-[var(--teal)]/30 transition-all duration-200 cursor-pointer"
+                  className="mx-auto mt-2 p-2 rounded-lg border border-dashed border-[var(--sidebar-border)] text-muted-foreground hover:text-[var(--teal)] hover:border-[var(--teal)]/30 transition-all duration-200"
                   aria-label="Create new project"
                 />} />
               <TooltipContent side="right">New Project</TooltipContent>
@@ -157,7 +157,7 @@ export function DashboardSidebar() {
                 "border border-dashed border-[var(--sidebar-border)]",
                 "text-muted-foreground text-xs font-sans font-medium",
                 "hover:text-[var(--teal)] hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5",
-                "transition-all duration-200 cursor-pointer"
+                "transition-all duration-200"
               )}
               onClick={() => setMobileSidebarOpen(false)}
             >
@@ -172,7 +172,7 @@ export function DashboardSidebar() {
           {/* Collapse toggle (desktop only) */}
           <button
             onClick={toggleSidebar}
-            className="hidden md:flex w-full items-center justify-center p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-[var(--sidebar-accent)] transition-all duration-200 cursor-pointer"
+            className="hidden md:flex w-full items-center justify-center p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-[var(--sidebar-accent)] transition-all duration-200"
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}

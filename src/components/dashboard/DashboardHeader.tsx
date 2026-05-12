@@ -6,27 +6,17 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Menu,
   Search,
   Bell,
-  Settings,
-  LogOut,
-  User,
   ChevronRight,
   Sun,
   Moon,
 } from "lucide-react";
 import { useTheme } from "@/components/providers/ThemeProvider";
-import { useSession, signOut } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { UserAccountDropdown } from "./UserAccountDropdown";
 
 import { useUIStore } from "@/stores";
 
@@ -66,11 +56,11 @@ export function DashboardHeader() {
     : "??";
 
   return (
-    <header className="flex items-center h-14 px-4 gap-3 border-b border-[var(--border)] bg-background/95 backdrop-blur-sm flex-shrink-0 sticky top-0 z-20">
+    <header className="flex items-center h-16 px-10 gap-4 border-b border-[var(--border)]/60 bg-background/80 backdrop-blur-xl flex-shrink-0 sticky top-0 z-20">
       {/* Mobile hamburger */}
       <button
         onClick={() => setMobileSidebarOpen(true)}
-        className="md:hidden p-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer rounded-md hover:bg-muted"
+        className="md:hidden p-2 text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-muted"
         aria-label="Toggle navigation menu"
       >
         <Menu size={18} />
@@ -118,7 +108,7 @@ export function DashboardHeader() {
             "border border-[var(--border)] bg-[var(--input)]",
             "text-xs text-muted-foreground font-sans",
             "hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5",
-            "transition-all duration-150 cursor-pointer"
+            "transition-all duration-150"
           )}
           aria-label="Open search (⌘K)"
         >
@@ -132,7 +122,7 @@ export function DashboardHeader() {
         {/* Mobile search icon only */}
         <button
           onClick={openSearch}
-          className="sm:hidden p-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer rounded-md hover:bg-muted"
+          className="sm:hidden p-2 text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-muted"
           aria-label="Search"
         >
           <Search size={16} />
@@ -141,7 +131,7 @@ export function DashboardHeader() {
         {/* Theme toggle */}
         <button
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          className="p-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer rounded-md hover:bg-muted"
+          className="p-2 text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-muted"
           aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
         >
           {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
@@ -149,7 +139,7 @@ export function DashboardHeader() {
 
         {/* Notifications (placeholder) */}
         <button
-          className="relative p-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer rounded-md hover:bg-muted"
+          className="relative p-2 text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-muted"
           aria-label="Notifications"
         >
           <Bell size={16} />
@@ -160,56 +150,7 @@ export function DashboardHeader() {
           />
         </button>
 
-        {/* User avatar dropdown */}
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<button
-              className="flex items-center gap-2 p-1 rounded-lg hover:bg-muted transition-colors cursor-pointer"
-              aria-label="User menu"
-              id="user-menu-trigger"
-            />} >
-              <Avatar className="w-7 h-7">
-                {user?.image && (
-                  <AvatarImage src={user.image} alt={user.name || "User avatar"} />
-                )}
-                <AvatarFallback className="bg-[var(--teal)]/15 text-[var(--teal)] text-xs font-sans font-semibold">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent align="end" className="w-48 font-sans text-sm">
-            {/* User info */}
-            <div className="px-3 py-2 border-b border-[var(--border)]">
-              <p className="font-medium text-foreground text-xs truncate">
-                {user?.name || "User"}
-              </p>
-              <p className="text-[10px] text-muted-foreground truncate">
-                {user?.email || "No email"}
-              </p>
-            </div>
-
-            <DropdownMenuItem render={<Link href="/settings" className="flex items-center gap-2 cursor-pointer" />}>
-                <User size={13} />
-                Profile
-            </DropdownMenuItem>
-
-            <DropdownMenuItem render={<Link href="/settings" className="flex items-center gap-2 cursor-pointer" />}>
-                <Settings size={13} />
-                Settings
-            </DropdownMenuItem>
-
-            <DropdownMenuSeparator />
-
-            <DropdownMenuItem
-              className="flex items-center gap-2 text-red-400 focus:text-red-400 cursor-pointer"
-              id="btn-logout"
-              onClick={() => signOut({ callbackUrl: "/" })}
-            >
-              <LogOut size={13} />
-              Sign out
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <UserAccountDropdown />
       </div>
     </header>
   );

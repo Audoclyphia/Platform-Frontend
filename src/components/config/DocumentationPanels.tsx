@@ -1,0 +1,586 @@
+"use client";
+
+import { 
+  Card, 
+  CardContent, 
+  CardDescription, 
+  CardHeader, 
+  CardTitle 
+} from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
+import { 
+  ReadmeConfig, 
+  ReadmeAudience, 
+  ReadmeGoal, 
+  ReadmeVerbosity, 
+  ReadmeTone, 
+  ReadmeBadgePolicy,
+  ALL_README_SECTIONS,
+  UmlDiagramConfig,
+  CommentsConfig,
+  ChangelogConfig,
+  ApiConfig,
+  CommentStyle,
+  CommentVerbosity,
+  ChangelogFormat,
+  ApiOutputFormat,
+  README_DEFAULTS
+} from "@/lib/config-defaults";
+import { cn } from "@/lib/utils";
+import { Plus, Trash2, Info, Sparkles, Wand2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+// ── README Panel ─────────────────────────────────────────────────────────────
+
+export function ReadmeConfigPanel({ 
+  value, 
+  onChange 
+}: { 
+  value: ReadmeConfig, 
+  onChange: (v: ReadmeConfig) => void 
+}) {
+  const isManualMode = !!value.markdown;
+
+  const toggleMode = (manual: boolean) => {
+    if (manual) {
+      onChange({ ...value, markdown: [] });
+    } else {
+      const { markdown, ...rest } = value;
+      onChange(rest);
+    }
+  };
+
+  return (
+    <div className="space-y-6 animate-in fade-in duration-300">
+      <Card className="border-[var(--border)] bg-[var(--card)] shadow-sm">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+          <div className="space-y-1">
+            <CardTitle className="text-xl">README Strategy</CardTitle>
+            <CardDescription>How the primary project documentation is generated.</CardDescription>
+          </div>
+          <div className="flex items-center gap-3 bg-[var(--muted)]/50 p-1 rounded-lg border border-[var(--border)]">
+            <button
+              onClick={() => toggleMode(false)}
+              className={cn(
+                "px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center gap-2",
+                !isManualMode ? "bg-[var(--teal)] text-[var(--primary-foreground)] shadow-sm" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Wand2 size={12} /> Autodetect
+            </button>
+            <button
+              onClick={() => toggleMode(true)}
+              className={cn(
+                "px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center gap-2",
+                isManualMode ? "bg-[var(--teal)] text-[var(--primary-foreground)] shadow-sm" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              Manual
+            </button>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-8 pt-4">
+          
+          {/* Global README Settings */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <Label className="text-xs uppercase tracking-widest text-muted-foreground">Target Audience</Label>
+                <Select 
+                  value={value.audience || "developers"} 
+                  onValueChange={(v) => v && onChange({ ...value, audience: v as ReadmeAudience })}
+                >
+                  <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="users">End Users</SelectItem>
+                    <SelectItem value="developers">Developers (API focus)</SelectItem>
+                    <SelectItem value="contributors">Contributors</SelectItem>
+                    <SelectItem value="internal">Internal Team</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-xs uppercase tracking-widest text-muted-foreground">Primary Goal</Label>
+                <Select 
+                  value={value.goal || "get_started_fast"} 
+                  onValueChange={(v) => v && onChange({ ...value, goal: v as ReadmeGoal })}
+                >
+                  <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="get_started_fast">Get Started Fast</SelectItem>
+                    <SelectItem value="api_reference">API Reference</SelectItem>
+                    <SelectItem value="contribution_focused">How to Contribute</SelectItem>
+                    <SelectItem value="architecture_overview">Architecture Deep-dive</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <Label className="text-xs uppercase tracking-widest text-muted-foreground">Tone & Style</Label>
+                <div className="grid grid-cols-2 gap-4">
+                  <Select 
+                    value={value.tone || "neutral"} 
+                    onValueChange={(v) => v && onChange({ ...value, tone: v as ReadmeTone })}
+                  >
+                    <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
+                      <SelectValue placeholder="Tone" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="neutral">Neutral</SelectItem>
+                      <SelectItem value="friendly">Friendly</SelectItem>
+                      <SelectItem value="formal">Formal</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Select 
+                    value={value.verbosity || "standard"} 
+                    onValueChange={(v) => v && onChange({ ...value, verbosity: v as ReadmeVerbosity })}
+                  >
+                    <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
+                      <SelectValue placeholder="Verbosity" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="minimal">Minimal</SelectItem>
+                      <SelectItem value="standard">Standard</SelectItem>
+                      <SelectItem value="detailed">Detailed</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between p-4 rounded-lg border border-[var(--border)] bg-[var(--muted)]/20">
+                <div className="space-y-1">
+                  <Label className="text-sm">Badges Policy</Label>
+                  <p className="text-[10px] text-muted-foreground">Auto-detect build/license badges.</p>
+                </div>
+                <Select 
+                  value={value.include_badges || "detected"} 
+                  onValueChange={(v) => v && onChange({ ...value, include_badges: v as ReadmeBadgePolicy })}
+                >
+                  <SelectTrigger className="w-[120px] bg-transparent border-[var(--border)]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Off</SelectItem>
+                    <SelectItem value="detected">Auto</SelectItem>
+                    <SelectItem value="custom">Custom</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+
+          {/* Section Selection (Always shown as global baseline) */}
+          <div className="pt-6 border-t border-[var(--border)]/50">
+            <Label className="text-xs uppercase tracking-widest text-muted-foreground mb-4 block">Included Sections</Label>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {ALL_README_SECTIONS.map((section) => {
+                const isSelected = value.sections?.includes(section);
+                return (
+                  <div 
+                    key={section}
+                    onClick={() => {
+                      const current = value.sections || [];
+                      const next = isSelected 
+                        ? current.filter(s => s !== section)
+                        : [...current, section];
+                      onChange({ ...value, sections: next });
+                    }}
+                    className={cn(
+                      "px-3 py-2 rounded-md border text-[11px] font-mono transition-all",
+                      isSelected 
+                        ? "bg-[var(--teal)]/10 border-[var(--teal)]/30 text-[var(--teal)]" 
+                        : "bg-transparent border-[var(--border)] text-muted-foreground hover:border-muted-foreground/30"
+                    )}
+                  >
+                    {section.replace(/_/g, ' ')}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Manual mode: File Definitions */}
+          {isManualMode && (
+            <div className="pt-8 border-t border-[var(--border)] space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-serif text-lg">Custom Markdown Outputs</h3>
+                  <p className="text-xs text-muted-foreground">Explicitly define which files to generate.</p>
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="h-8 border-dashed"
+                  onClick={() => onChange({ 
+                    ...value, 
+                    markdown: [...(value.markdown || []), { file_path: "docs/NEW.md", title: "New Document" }] 
+                  })}
+                >
+                  <Plus size={14} className="mr-1" /> Add File
+                </Button>
+              </div>
+
+              <div className="space-y-4">
+                {(value.markdown || []).map((file, idx) => (
+                  <div key={idx} className="p-4 rounded-xl border border-[var(--border)] bg-[var(--muted)]/10 flex flex-col gap-4 relative">
+                    <button 
+                      onClick={() => {
+                        const next = [...(value.markdown || [])];
+                        next.splice(idx, 1);
+                        onChange({ ...value, markdown: next });
+                      }}
+                      className="absolute top-4 right-4 text-muted-foreground hover:text-red-500 transition-colors"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="text-[10px] uppercase font-mono">File Path</Label>
+                        <Input 
+                          value={file.file_path} 
+                          onChange={(e) => {
+                            const next = [...(value.markdown || [])];
+                            next[idx] = { ...file, file_path: e.target.value };
+                            onChange({ ...value, markdown: next });
+                          }}
+                          className="h-8 text-xs bg-[var(--card)]"
+                        />
+                      </div>
+                      <div className="space-y-2 pr-8">
+                        <Label className="text-[10px] uppercase font-mono">Display Title</Label>
+                        <Input 
+                          value={file.title} 
+                          onChange={(e) => {
+                            const next = [...(value.markdown || [])];
+                            next[idx] = { ...file, title: e.target.value };
+                            onChange({ ...value, markdown: next });
+                          }}
+                          className="h-8 text-xs bg-[var(--card)]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                {value.markdown?.length === 0 && (
+                  <div className="text-center py-12 border border-dashed rounded-xl border-[var(--border)] text-muted-foreground text-sm">
+                    No custom files defined. Add one to begin manual configuration.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// ── UML Panel ─────────────────────────────────────────────────────────────
+
+export function UmlConfigPanel({ 
+  value, 
+  onChange 
+}: { 
+  value: UmlDiagramConfig[] | null, 
+  onChange: (v: UmlDiagramConfig[] | null) => void 
+}) {
+  const isAutodetect = value === null;
+
+  return (
+    <div className="space-y-6 animate-in fade-in duration-300">
+      <Card className="border-[var(--border)] bg-[var(--card)] shadow-sm">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+          <div className="space-y-1">
+            <CardTitle className="text-xl">Architecture Diagrams</CardTitle>
+            <CardDescription>Mermaid/PlantUML generation settings.</CardDescription>
+          </div>
+          <div className="flex items-center gap-3 bg-[var(--muted)]/50 p-1 rounded-lg border border-[var(--border)]">
+            <button
+              onClick={() => onChange(null)}
+              className={cn(
+                "px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center gap-2",
+                isAutodetect ? "bg-[var(--teal)] text-[var(--primary-foreground)] shadow-sm" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Sparkles size={12} /> Smart Autodetect
+            </button>
+            <button
+              onClick={() => onChange([])}
+              className={cn(
+                "px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center gap-2",
+                !isAutodetect ? "bg-[var(--teal)] text-[var(--primary-foreground)] shadow-sm" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              Manual
+            </button>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-4">
+          {isAutodetect ? (
+            <div className="py-20 flex flex-col items-center justify-center text-center space-y-4">
+              <div className="w-16 h-16 rounded-full bg-[var(--teal)]/5 flex items-center justify-center border border-[var(--teal)]/20">
+                <Sparkles size={32} className="text-[var(--teal)]" />
+              </div>
+              <div className="space-y-2 max-w-sm">
+                <h3 className="font-serif text-lg">AI-Powered Autodetection</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Our system will analyze your code architecture and automatically decide which diagrams (Class, Sequence, or Architecture) provide the most value.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-mono bg-[var(--muted)]/50 px-3 py-1 rounded-full">
+                <Info size={12} /> Defaults to Mermaid syntax
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-6 py-4">
+               <div className="flex items-center justify-between">
+                <h3 className="font-serif text-lg">Defined Diagrams</h3>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="h-8 border-dashed"
+                  onClick={() => onChange([...(value || []), { type: "architecture", syntax: "mermaid", title: "System Architecture" }])}
+                >
+                  <Plus size={14} className="mr-1" /> Add Diagram
+                </Button>
+              </div>
+              
+              <div className="space-y-4">
+                {(value || []).map((diagram, idx) => (
+                  <div key={idx} className="p-4 rounded-xl border border-[var(--border)] bg-[var(--muted)]/10 grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+                    <button 
+                      onClick={() => {
+                        const next = [...(value || [])];
+                        next.splice(idx, 1);
+                        onChange(next);
+                      }}
+                      className="absolute top-4 right-4 text-muted-foreground hover:text-red-500 transition-colors"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+
+                    <div className="space-y-2">
+                      <Label className="text-[10px] uppercase font-mono">Type</Label>
+                      <Select 
+                        value={diagram.type} 
+                        onValueChange={(v) => {
+                          if (v) {
+                            const next = [...(value || [])];
+                            next[idx] = { ...diagram, type: v as any };
+                            onChange(next);
+                          }
+                        }}
+                      >
+                        <SelectTrigger className="h-8 text-xs bg-[var(--card)]">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="class">Class Diagram</SelectItem>
+                          <SelectItem value="sequence">Sequence Diagram</SelectItem>
+                          <SelectItem value="architecture">Architecture</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-[10px] uppercase font-mono">Title</Label>
+                      <Input 
+                        value={diagram.title} 
+                        onChange={(e) => {
+                          const next = [...(value || [])];
+                          next[idx] = { ...diagram, title: e.target.value };
+                          onChange(next);
+                        }}
+                        className="h-8 text-xs bg-[var(--card)]"
+                      />
+                    </div>
+
+                    <div className="space-y-2 flex items-end pb-1 pr-8">
+                      <div className="flex items-center gap-2">
+                        <Switch 
+                          checked={diagram.include_in_readme} 
+                          onCheckedChange={(v) => {
+                            const next = [...(value || [])];
+                            next[idx] = { ...diagram, include_in_readme: v };
+                            onChange(next);
+                          }}
+                        />
+                        <Label className="text-xs font-normal">Embed in README</Label>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// ── COMMENTS Panel ─────────────────────────────────────────────────────────────
+
+export function CommentsConfigPanel({ 
+  value, 
+  onChange 
+}: { 
+  value: CommentsConfig, 
+  onChange: (v: CommentsConfig) => void 
+}) {
+  return (
+    <Card className="border-[var(--border)] bg-[var(--card)] shadow-sm animate-in fade-in duration-300">
+      <CardHeader>
+        <CardTitle className="text-xl">Code Comments</CardTitle>
+        <CardDescription>Rules for AI docstrings and internal explanations.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="space-y-2">
+            <Label className="text-xs uppercase tracking-widest text-muted-foreground">Comment Style</Label>
+            <Select 
+              value={value.comment_style || "auto"} 
+              onValueChange={(v) => v && onChange({ ...value, comment_style: v as CommentStyle })}
+            >
+              <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="auto">Auto (Language Default)</SelectItem>
+                <SelectItem value="docstring">Docstrings (JSDoc/PyDoc)</SelectItem>
+                <SelectItem value="inline">Inline Comments</SelectItem>
+                <SelectItem value="block">Block Comments</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label className="text-xs uppercase tracking-widest text-muted-foreground">Verbosity</Label>
+            <Select 
+              value={value.verbosity || "standard"} 
+              onValueChange={(v) => v && onChange({ ...value, verbosity: v as CommentVerbosity })}
+            >
+              <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="minimal">Minimal (Essentials Only)</SelectItem>
+                <SelectItem value="standard">Standard</SelectItem>
+                <SelectItem value="detailed">Detailed (Explain Why)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between p-4 rounded-lg border border-[var(--border)] bg-blue-500/5">
+          <div className="space-y-1">
+            <Label className="text-sm">Public API Only</Label>
+            <p className="text-[10px] text-muted-foreground italic">Only document exported functions, classes, and types.</p>
+          </div>
+          <Switch 
+            checked={value.comment_public_only} 
+            onCheckedChange={(v) => onChange({ ...value, comment_public_only: v })} 
+          />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// ── CHANGELOG Panel ─────────────────────────────────────────────────────────────
+
+export function ChangelogConfigPanel({ 
+  value, 
+  onChange 
+}: { 
+  value: ChangelogConfig, 
+  onChange: (v: ChangelogConfig) => void 
+}) {
+  return (
+    <Card className="border-[var(--border)] bg-[var(--card)] shadow-sm animate-in fade-in duration-300">
+      <CardHeader>
+        <CardTitle className="text-xl">Changelog Strategy</CardTitle>
+        <CardDescription>Configure versioning and change tracking.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="space-y-2">
+          <Label className="text-xs uppercase tracking-widest text-muted-foreground">Format Style</Label>
+          <Select 
+            value={value.format_style || "keepachangelog"} 
+            onValueChange={(v) => v && onChange({ ...value, format_style: v as ChangelogFormat })}
+          >
+            <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)] max-w-sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="keepachangelog">Keep a Changelog</SelectItem>
+              <SelectItem value="conventional">Conventional Commits</SelectItem>
+              <SelectItem value="simple">Simple Markdown List</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <Label className="text-xs uppercase tracking-widest text-muted-foreground">Current Version Override</Label>
+          <Input 
+            value={value.version || "Unreleased"} 
+            onChange={(e) => onChange({ ...value, version: e.target.value })}
+            className="bg-[var(--muted)]/30 border-[var(--border)] max-w-sm"
+          />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// ── API Panel ─────────────────────────────────────────────────────────────
+
+export function ApiConfigPanel({ 
+  value, 
+  onChange 
+}: { 
+  value: ApiConfig, 
+  onChange: (v: ApiConfig) => void 
+}) {
+  return (
+    <Card className="border-[var(--border)] bg-[var(--card)] shadow-sm animate-in fade-in duration-300">
+      <CardHeader>
+        <CardTitle className="text-xl">API Reference</CardTitle>
+        <CardDescription>Technical reference generation settings.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="space-y-2">
+          <Label className="text-xs uppercase tracking-widest text-muted-foreground">Output Format</Label>
+          <Select 
+            value={value.output_format || "openapi_yaml"} 
+            onValueChange={(v) => v && onChange({ ...value, output_format: v as ApiOutputFormat })}
+          >
+            <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)] max-w-sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="openapi_yaml">OpenAPI (YAML)</SelectItem>
+              <SelectItem value="openapi_json">OpenAPI (JSON)</SelectItem>
+              <SelectItem value="markdown">Markdown Reference</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

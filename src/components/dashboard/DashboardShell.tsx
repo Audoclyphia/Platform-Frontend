@@ -2,6 +2,7 @@
 
 import { DashboardSidebar } from "./DashboardSidebar";
 import { DashboardHeader } from "./DashboardHeader";
+import { LanguageValidationNotificationHost } from "@/components/notifications/LanguageValidationNotificationHost";
 import { cn } from "@/lib/utils";
 import { useUIStore } from "@/stores";
 
@@ -14,6 +15,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
+      <LanguageValidationNotificationHost />
       {/* Desktop sidebar */}
       <DashboardSidebar />
 

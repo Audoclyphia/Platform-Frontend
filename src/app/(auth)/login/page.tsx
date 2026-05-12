@@ -106,7 +106,7 @@ export default function LoginPage() {
         <div className="flex flex-col gap-3 mb-6">
           <Button
             variant="outline"
-            className="w-full border-[var(--border)] hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5 transition-all duration-200 font-sans font-medium gap-3 h-11 cursor-pointer"
+            className="w-full border-[var(--border)] hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5 transition-all duration-200 font-sans font-medium gap-3 h-11"
             onClick={() => {
               setOauthLoading("google");
               signIn("google", { callbackUrl: "/projects" });
@@ -124,7 +124,7 @@ export default function LoginPage() {
 
           <Button
             variant="outline"
-            className="w-full border-[var(--border)] hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5 transition-all duration-200 font-sans font-medium gap-3 h-11 cursor-pointer"
+            className="w-full border-[var(--border)] hover:border-[var(--teal)]/30 hover:bg-[var(--teal)]/5 transition-all duration-200 font-sans font-medium gap-3 h-11"
             onClick={() => {
               setOauthLoading("github");
               signIn("github", { callbackUrl: "/projects" });
@@ -217,7 +217,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -235,7 +235,7 @@ export default function LoginPage() {
             type="submit"
             id="btn-login-submit"
             disabled={isLoading || !!oauthLoading}
-            className="w-full h-11 bg-[var(--teal)] text-[var(--primary-foreground)] hover:bg-[var(--teal)]/90 hover:shadow-[0_0_20px_var(--teal-glow)] transition-all duration-200 font-sans font-semibold text-sm group cursor-pointer"
+            className="w-full h-11 bg-[var(--teal)] text-[var(--primary-foreground)] hover:bg-[var(--teal)]/90 hover:shadow-[0_0_20px_var(--teal-glow)] transition-all duration-200 font-sans font-semibold text-sm group"
           >
             {isLoading ? (
               <Loader2 size={16} className="animate-spin" />

@@ -1,0 +1,2726 @@
+openapi: 3.0.3
+info:
+  title: Audoclyphia Platform Backend API
+  description: |
+    Backend API for the Audoclyphia Platform - A documentation generation and management platform.
+    
+    ## Authentication
+    Most endpoints require JWT authentication via Bearer token in the Authorization header.
+    Tokens are obtained through signup/signin endpoints and can be refreshed using the refresh token.
+    
+    ## Rate Limiting
+    - Auth endpoints: 40 requests per 15 minutes
+    - OAuth endpoints: 40 requests per 15 minutes  
+    - Project endpoints: 180 requests per 15 minutes
+    - Repository endpoints: 200 requests per 15 minutes
+    - Internal sync endpoints: 300 requests per 15 minutes
+    
+    ## Response Format
+    All successful responses follow this structure:
+    ```json
+    {
+      "success": true,
+      "message": "Operation description",
+      "data": { ... }
+    }
+    ```
+    
+    Error responses follow this structure:
+    ```json
+    {
+      "success": false,
+      "message": "Error description",
+      "errors": ["error detail 1", "error detail 2"]
+    }
+    ```
+  version: 1.0.0
+  contact:
+    name: Audoclyphia
+    url: https://github.com/Audoclyphia/Platform-Backend
+  license:
+    name: ISC
+
+servers:
+  - url: http://localhost:3000/api
+    description: Local development server
+  - url: https://api.audoclyphia.com/api
+    description: Production server
+
+tags:
+  - name: Health
+    description: Health check endpoints
+  - name: Authentication
+    description: Email/password authentication endpoints
+  - name: OAuth
+    description: OAuth authentication (GitHub, Google)
+  - name: Projects
+    description: Project management endpoints
+  - name: Repositories
+    description: Repository management endpoints
+  - name: Project Members
+    description: Project member management endpoints
+  - name: Documentation
+    description: Documentation configuration and generated documents
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT access token obtained from login/signup endpoints
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        email:
+          type: string
+          format: email
+          example: "user@example.com"
+        display_name:
+          type: string
+          nullable: true
+          example: "John Doe"
+        avatar_url:
+          type: string
+          format: uri
+          nullable: true
+          example: "https://example.com/avatar.jpg"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    Tokens:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: JWT access token (expires in 7 days by default)
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        refreshToken:
+          type: string
+          description: JWT refresh token (expires in 30 days by default)
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+
+    Project:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        owner_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 255
+          example: "My Documentation Project"
+        description:
+          type: string
+          nullable: true
+          example: "Project for API documentation"
+        is_public:
+          type: boolean
+          default: false
+        public_url_slug:
+          type: string
+          nullable: true
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          example: "my-project"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ProjectWithDetails:
+      allOf:
+        - $ref: '#/components/schemas/Project'
+        - type: object
+          properties:
+            repositories:
+              type: array
+              items:
+                $ref: '#/components/schemas/Repository'
+            members:
+              type: array
+              items:
+                $ref: '#/components/schemas/ProjectMember'
+
+    Repository:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        project_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Null if repository is not assigned to any project
+        installation_id:
+          type: integer
+          example: 12345678
+          description: GitHub App installation ID
+        github_repo_id:
+          type: integer
+          example: 987654321
+          description: GitHub repository ID
+        full_name:
+          type: string
+          example: "owner/repository"
+          description: Repository full name in owner/repo format
+        default_branch:
+          type: string
+          example: "main"
+          default: "main"
+        is_private:
+          type: boolean
+          default: true
+        status:
+          type: string
+          enum: [pending, indexing, indexed, error, suspended]
+          default: pending
+          description: Repository indexing status
+        last_synced_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ProjectMember:
+      type: object
+      properties:
+        project_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        display_name:
+          type: string
+          nullable: true
+        avatar_url:
+          type: string
+          format: uri
+          nullable: true
+        role:
+          type: string
+          enum: [owner, admin, member]
+          description: |
+            - owner: Full control, can delete project and manage all settings
+            - admin: Can manage repositories and members (except owner)
+            - member: Read-only access to project
+        added_at:
+          type: string
+          format: date-time
+
+    DocumentationConfig:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        repository_id:
+          type: string
+          format: uuid
+        config:
+          type: object
+          description: JSON configuration for documentation generation
+          example: 
+            enabled: true
+            output_format: "markdown"
+            include_private: false
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    GeneratedDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        repository_id:
+          type: string
+          format: uuid
+        doc_type:
+          type: string
+          example: "api"
+          description: Type of generated documentation
+        output_format:
+          type: string
+          example: "markdown"
+        file_path:
+          type: string
+          nullable: true
+          example: "docs/api.md"
+        commit_sha:
+          type: string
+          nullable: true
+          example: "a1b2c3d4e5f6"
+        content_hash:
+          type: string
+          nullable: true
+        storage_url:
+          type: string
+          format: uri
+          nullable: true
+        generation_started_at:
+          type: string
+          format: date-time
+          nullable: true
+        generation_completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        generated_at:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: "Error message"
+        errors:
+          type: array
+          items:
+            type: string
+          example: ["Validation error detail"]
+
+    Success:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "Operation successful"
+        data:
+          type: object
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Health check
+      description: Check if the server is running and healthy
+      responses:
+        '200':
+          description: Server is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Server is healthy"
+
+  /auth/signup:
+    post:
+      tags:
+        - Authentication
+      summary: Sign up with email and password
+      description: Create a new user account with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 320
+                  example: "user@example.com"
+                password:
+                  type: string
+                  minLength: 8
+                  maxLength: 128
+                  example: "SecurePassword123!"
+                  description: Must be between 8 and 128 characters
+                displayName:
+                  type: string
+                  maxLength: 100
+                  example: "John Doe"
+      responses:
+        '201':
+          description: Signup successful
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Signup successful"
+                      data:
+                        type: object
+                        properties:
+                          user:
+                            $ref: '#/components/schemas/User'
+                          tokens:
+                            $ref: '#/components/schemas/Tokens'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Register (alias for signup)
+      description: Create a new user account (same as /auth/signup)
+      requestBody:
+        $ref: '#/paths/~1auth~1signup/post/requestBody'
+      responses:
+        $ref: '#/paths/~1auth~1signup/post/responses'
+
+  /auth/signin:
+    post:
+      tags:
+        - Authentication
+      summary: Sign in with email and password
+      description: Authenticate with email and password to receive access and refresh tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: "user@example.com"
+                password:
+                  type: string
+                  example: "SecurePassword123!"
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Login successful"
+                      data:
+                        type: object
+                        properties:
+                          user:
+                            $ref: '#/components/schemas/User'
+                          tokens:
+                            $ref: '#/components/schemas/Tokens'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: Login (alias for signin)
+      description: Authenticate with email and password (same as /auth/signin)
+      requestBody:
+        $ref: '#/paths/~1auth~1signin/post/requestBody'
+      responses:
+        $ref: '#/paths/~1auth~1signin/post/responses'
+
+  /auth/refresh:
+    post:
+      tags:
+        - Authentication
+      summary: Refresh access token
+      description: Use a valid refresh token to obtain a new access token and refresh token pair
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - refreshToken
+              properties:
+                refreshToken:
+                  type: string
+                  description: Valid refresh token
+                  example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+      responses:
+        '200':
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Token refreshed"
+                      data:
+                        type: object
+                        properties:
+                          tokens:
+                            $ref: '#/components/schemas/Tokens'
+        '401':
+          description: Invalid or expired refresh token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/logout:
+    post:
+      tags:
+        - Authentication
+      summary: Logout
+      description: Invalidate the provided refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - refreshToken
+              properties:
+                refreshToken:
+                  type: string
+                  example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+      responses:
+        '204':
+          description: Logout successful (no content)
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/me:
+    get:
+      tags:
+        - Authentication
+      summary: Get current user
+      description: Retrieve the authenticated user's profile information
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: User fetched
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Authenticated user fetched"
+                      data:
+                        type: object
+                        properties:
+                          user:
+                            $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized - Invalid or missing token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    patch:
+      tags:
+        - Authentication
+      summary: Update current user profile
+      description: Update the authenticated user's display name and/or avatar URL
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                displayName:
+                  type: string
+                  maxLength: 100
+                  example: "Jane Doe"
+                display_name:
+                  type: string
+                  maxLength: 100
+                  example: "Jane Doe"
+                  description: Alternative snake_case format
+                avatarUrl:
+                  type: string
+                  format: uri
+                  maxLength: 512
+                  example: "https://example.com/new-avatar.jpg"
+                avatar_url:
+                  type: string
+                  format: uri
+                  maxLength: 512
+                  example: "https://example.com/new-avatar.jpg"
+                  description: Alternative snake_case format
+              minProperties: 1
+              description: At least one field must be provided
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Authenticated user updated"
+                      data:
+                        type: object
+                        properties:
+                          user:
+                            $ref: '#/components/schemas/User'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /oauth/github/signup:
+    post:
+      tags:
+        - OAuth
+      summary: Sign up with GitHub
+      description: Create a new account using GitHub OAuth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - code
+              properties:
+                code:
+                  type: string
+                  description: OAuth authorization code from GitHub
+                  maxLength: 2048
+                  example: "abc123def456"
+                redirectUri:
+                  type: string
+                  format: uri
+                  description: OAuth redirect URI (optional)
+                  example: "http://localhost:5173/auth/callback"
+      responses:
+        '201':
+          description: GitHub signup successful
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "GitHub signup successful"
+                      data:
+                        type: object
+                        properties:
+                          user:
+                            $ref: '#/components/schemas/User'
+                          tokens:
+                            $ref: '#/components/schemas/Tokens'
+        '400':
+          description: Validation error or invalid OAuth code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: User already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /oauth/github/login:
+    post:
+      tags:
+        - OAuth
+      summary: Login with GitHub
+      description: Authenticate using GitHub OAuth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - code
+              properties:
+                code:
+                  type: string
+                  maxLength: 2048
+                  example: "abc123def456"
+                redirectUri:
+                  type: string
+                  format: uri
+                  example: "http://localhost:5173/auth/callback"
+      responses:
+        '200':
+          description: GitHub login successful
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "GitHub login successful"
+                      data:
+                        type: object
+                        properties:
+                          user:
+                            $ref: '#/components/schemas/User'
+                          tokens:
+                            $ref: '#/components/schemas/Tokens'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /oauth/google/signup:
+    post:
+      tags:
+        - OAuth
+      summary: Sign up with Google
+      description: Create a new account using Google OAuth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - code
+              properties:
+                code:
+                  type: string
+                  maxLength: 2048
+                  example: "4/0AX4XfWh..."
+                redirectUri:
+                  type: string
+                  format: uri
+                  example: "http://localhost:5173/auth/callback"
+      responses:
+        '201':
+          description: Google signup successful
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Google signup successful"
+                      data:
+                        type: object
+                        properties:
+                          user:
+                            $ref: '#/components/schemas/User'
+                          tokens:
+                            $ref: '#/components/schemas/Tokens'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: User already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /oauth/google/login:
+    post:
+      tags:
+        - OAuth
+      summary: Login with Google
+      description: Authenticate using Google OAuth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - code
+              properties:
+                code:
+                  type: string
+                  maxLength: 2048
+                  example: "4/0AX4XfWh..."
+                redirectUri:
+                  type: string
+                  format: uri
+                  example: "http://localhost:5173/auth/callback"
+      responses:
+        '200':
+          description: Google login successful
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Google login successful"
+                      data:
+                        type: object
+                        properties:
+                          user:
+                            $ref: '#/components/schemas/User'
+                          tokens:
+                            $ref: '#/components/schemas/Tokens'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /projects:
+    post:
+      tags:
+        - Projects
+      summary: Create a new project
+      description: Create a new project with optional repositories
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  maxLength: 255
+                  example: "My API Documentation"
+                description:
+                  type: string
+                  nullable: true
+                  example: "Documentation for our REST API"
+                isPublic:
+                  type: boolean
+                  default: false
+                  description: Whether the project is publicly accessible
+                is_public:
+                  type: boolean
+                  description: Alternative snake_case format
+                publicUrlSlug:
+                  type: string
+                  pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  maxLength: 100
+                  example: "my-api-docs"
+                  description: URL-friendly slug for public projects (lowercase kebab-case)
+                public_url_slug:
+                  type: string
+                  description: Alternative snake_case format
+                repositories:
+                  type: array
+                  description: Optional list of repositories to add to the project
+                  items:
+                    type: object
+                    properties:
+                      repositoryId:
+                        type: string
+                        format: uuid
+                        description: Existing repository ID to assign
+                      repository_id:
+                        type: string
+                        format: uuid
+                        description: Alternative snake_case format
+                      installationId:
+                        type: integer
+                        description: GitHub installation ID
+                      installation_id:
+                        type: integer
+                        description: Alternative snake_case format
+                      githubRepoId:
+                        type: integer
+                        description: GitHub repository ID
+                      github_repo_id:
+                        type: integer
+                        description: Alternative snake_case format
+                      fullName:
+                        type: string
+                        example: "owner/repo"
+                      full_name:
+                        type: string
+                        description: Alternative snake_case format
+                      defaultBranch:
+                        type: string
+                        example: "main"
+                      default_branch:
+                        type: string
+                        description: Alternative snake_case format
+                      isPrivate:
+                        type: boolean
+                      is_private:
+                        type: boolean
+                        description: Alternative snake_case format
+                      status:
+                        type: string
+                        enum: [pending, indexing, indexed, error, suspended]
+      responses:
+        '201':
+          description: Project created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Project created"
+                      data:
+                        $ref: '#/components/schemas/ProjectWithDetails'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    get:
+      tags:
+        - Projects
+      summary: List all projects for current user
+      description: Get all projects where the user is owner or member
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Projects fetched
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Projects fetched"
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Project'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /projects/{projectId}:
+    get:
+      tags:
+        - Projects
+      summary: Get project details
+      description: Get detailed information about a specific project including repositories and members
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Project UUID
+      responses:
+        '200':
+          description: Project fetched
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Project fetched"
+                      data:
+                        $ref: '#/components/schemas/ProjectWithDetails'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Project not found or access denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    patch:
+      tags:
+        - Projects
+      summary: Update project
+      description: Update project details (owner only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  maxLength: 255
+                description:
+                  type: string
+                isPublic:
+                  type: boolean
+                is_public:
+                  type: boolean
+                  description: Alternative snake_case format
+                publicUrlSlug:
+                  type: string
+                  pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  maxLength: 100
+                public_url_slug:
+                  type: string
+                  description: Alternative snake_case format
+              minProperties: 1
+              description: At least one field must be provided
+      responses:
+        '200':
+          description: Project updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Project updated"
+                      data:
+                        $ref: '#/components/schemas/Project'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Only project owner can update
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Project not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Projects
+      summary: Delete project
+      description: Delete a project (owner only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Project deleted (no content)
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden - Only project owner can delete
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Project not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /projects/{projectId}/repos:
+    post:
+      tags:
+        - Repositories
+      summary: Add repository to project
+      description: Add a repository to a project (owner/admin only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                repositoryId:
+                  type: string
+                  format: uuid
+                  description: Existing repository ID to assign to project
+                repository_id:
+                  type: string
+                  format: uuid
+                  description: Alternative snake_case format
+                installationId:
+                  type: integer
+                  description: GitHub App installation ID
+                installation_id:
+                  type: integer
+                  description: Alternative snake_case format
+                githubRepoId:
+                  type: integer
+                  description: GitHub repository ID
+                github_repo_id:
+                  type: integer
+                  description: Alternative snake_case format
+                id:
+                  type: integer
+                  description: Alternative format for github_repo_id
+                fullName:
+                  type: string
+                  example: "owner/repository"
+                full_name:
+                  type: string
+                  description: Alternative snake_case format
+                owner:
+                  oneOf:
+                    - type: string
+                      example: "owner"
+                    - type: object
+                      properties:
+                        login:
+                          type: string
+                name:
+                  type: string
+                  example: "repository"
+                  description: Repository name (used with owner to construct full_name)
+                defaultBranch:
+                  type: string
+                  example: "main"
+                default_branch:
+                  type: string
+                  description: Alternative snake_case format
+                isPrivate:
+                  type: boolean
+                is_private:
+                  type: boolean
+                  description: Alternative snake_case format
+                private:
+                  type: boolean
+                  description: Alternative format
+                status:
+                  type: string
+                  enum: [pending, indexing, indexed, error, suspended]
+                  default: pending
+      responses:
+        '201':
+          description: Repository added to project
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Repository added to project"
+                      data:
+                        $ref: '#/components/schemas/Repository'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Requires owner or admin role
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Project or repository not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Repository already assigned to another project
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    get:
+      tags:
+        - Repositories
+      summary: List repositories in project
+      description: Get all repositories assigned to a project
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Repositories fetched
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Project repositories fetched"
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Repository'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Project not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /projects/{projectId}/repos/{repoId}:
+    get:
+      tags:
+        - Repositories
+      summary: Get repository details in project
+      description: Get detailed information about a specific repository in a project
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: repoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Repository fetched
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Repository fetched"
+                      data:
+                        $ref: '#/components/schemas/Repository'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Project or repository not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Repositories
+      summary: Remove repository from project
+      description: Unassign a repository from a project (owner/admin only). Repository is not deleted, just unassigned.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: repoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Repository removed from project (no content)
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Requires owner or admin role
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Project or repository not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /projects/{projectId}/members:
+    get:
+      tags:
+        - Project Members
+      summary: List project members
+      description: Get all members of a project with their roles
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Members fetched
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Project members fetched"
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ProjectMember'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Project not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - Project Members
+      summary: Add member to project
+      description: Invite a user to the project by email (owner only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: "member@example.com"
+                  description: Email of the user to add (user must already be registered)
+                role:
+                  type: string
+                  enum: [owner, admin, member]
+                  default: member
+                  description: Role to assign to the member
+      responses:
+        '201':
+          description: Member added
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Project member added"
+                      data:
+                        $ref: '#/components/schemas/ProjectMember'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Only project owner can add members
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Project not found or user with email not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /projects/{projectId}/members/{userId}:
+    patch:
+      tags:
+        - Project Members
+      summary: Update member role
+      description: Change a project member's role (owner only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: User ID of the member to update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - role
+              properties:
+                role:
+                  type: string
+                  enum: [owner, admin, member]
+                  example: "admin"
+      responses:
+        '200':
+          description: Member role updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Project member role updated"
+                      data:
+                        $ref: '#/components/schemas/ProjectMember'
+        '400':
+          description: Validation error or cannot change owner role
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Only project owner can update roles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Project or member not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Project Members
+      summary: Remove member from project
+      description: Remove a member from the project (owner only). Cannot remove the project owner.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Member removed (no content)
+        '400':
+          description: Cannot remove project owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Only project owner can remove members
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Project or member not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /projects/{projectId}/repos/{repoId}/config:
+    get:
+      tags:
+        - Documentation
+      summary: Get repository documentation config
+      description: Retrieve the documentation configuration for a repository
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: repoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Config fetched
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Documentation config fetched"
+                      data:
+                        $ref: '#/components/schemas/DocumentationConfig'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Config not found or repository not in project
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      tags:
+        - Documentation
+      summary: Replace repository documentation config
+      description: Create or replace the documentation configuration for a repository
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: repoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                config:
+                  type: object
+                  description: Documentation configuration object (flexible schema)
+                  example:
+                    enabled: true
+                    output_format: "markdown"
+                    include_private: false
+                    auto_generate: true
+              description: Can also send config directly at root level without wrapping in "config" property
+      responses:
+        '200':
+          description: Config updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Documentation config updated"
+                      data:
+                        $ref: '#/components/schemas/DocumentationConfig'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Repository not found in project
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /projects/{projectId}/repos/{repoId}/documents:
+    get:
+      tags:
+        - Documentation
+      summary: List generated documents
+      description: Get all generated documents for a repository with optional filtering and pagination
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: repoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: doc_type
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter by document type
+          example: "api"
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Number of documents to return (1-100)
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 5000
+            default: 0
+          description: Number of documents to skip (0-5000)
+      responses:
+        '200':
+          description: Documents fetched
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Generated documents fetched"
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/GeneratedDocument'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Repository not found in project
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /projects/{projectId}/repos/{repoId}/documents/{documentId}:
+    get:
+      tags:
+        - Documentation
+      summary: Get generated document
+      description: Retrieve a specific generated document by ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: repoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Document fetched
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Generated document fetched"
+                      data:
+                        $ref: '#/components/schemas/GeneratedDocument'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Document not found or repository not in project
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /repositories/available:
+    get:
+      tags:
+        - Repositories
+      summary: List available repositories
+      description: Get repositories that are not assigned to any project for a specific GitHub installation
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: installationId
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: GitHub App installation ID
+          example: 12345678
+        - name: installation_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: Alternative snake_case format
+      responses:
+        '200':
+          description: Available repositories fetched
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Available repositories fetched"
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Repository'
+        '400':
+          description: Missing or invalid installation_id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Installation not accessible by user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /repositories/{repositoryId}:
+    get:
+      tags:
+        - Repositories
+      summary: Get repository by ID
+      description: Get detailed information about a specific repository
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: repositoryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Repository fetched
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Repository fetched"
+                      data:
+                        $ref: '#/components/schemas/Repository'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Repository not found or not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /repositories/:
+    post:
+      tags:
+        - Repositories
+      summary: Create repository (Internal only)
+      description: |
+        Internal endpoint for integration service to create or update a single repository.
+        Requires internal service authentication token.
+      security:
+        - InternalServiceAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - installationId
+                - githubRepoId
+                - fullName
+              properties:
+                installationId:
+                  type: integer
+                  example: 12345678
+                installation_id:
+                  type: integer
+                  description: Alternative snake_case format
+                githubRepoId:
+                  type: integer
+                  example: 987654321
+                github_repo_id:
+                  type: integer
+                  description: Alternative snake_case format
+                id:
+                  type: integer
+                  description: Alternative format for github_repo_id
+                fullName:
+                  type: string
+                  example: "owner/repository"
+                full_name:
+                  type: string
+                  description: Alternative snake_case format
+                defaultBranch:
+                  type: string
+                  example: "main"
+                default_branch:
+                  type: string
+                  description: Alternative snake_case format
+                isPrivate:
+                  type: boolean
+                is_private:
+                  type: boolean
+                  description: Alternative snake_case format
+                private:
+                  type: boolean
+                  description: Alternative format
+                status:
+                  type: string
+                  enum: [pending, indexing, indexed, error, suspended]
+      responses:
+        '201':
+          description: Repository created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Repository created"
+                      data:
+                        $ref: '#/components/schemas/Repository'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized - Invalid internal service token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Internal service authentication not configured
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /repositories/internal/sync:
+    post:
+      tags:
+        - Repositories
+      summary: Sync repositories (Internal only)
+      description: |
+        Internal endpoint for integration service to sync multiple repositories from GitHub.
+        Requires internal service authentication token.
+        
+        This endpoint creates or updates repositories and associates them with a GitHub installation.
+      security:
+        - InternalServiceAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - repositories
+              properties:
+                installationId:
+                  type: integer
+                  description: GitHub installation ID (can be provided at root or per repository)
+                  example: 12345678
+                installation_id:
+                  type: integer
+                  description: Alternative snake_case format
+                userId:
+                  type: string
+                  format: uuid
+                  description: User ID to associate with the installation (optional)
+                user_id:
+                  type: string
+                  format: uuid
+                  description: Alternative snake_case format
+                repositories:
+                  type: array
+                  minItems: 1
+                  description: Array of repositories to sync
+                  items:
+                    type: object
+                    required:
+                      - githubRepoId
+                      - fullName
+                    properties:
+                      installationId:
+                        type: integer
+                      installation_id:
+                        type: integer
+                      githubRepoId:
+                        type: integer
+                      github_repo_id:
+                        type: integer
+                      id:
+                        type: integer
+                        description: Alternative format for github_repo_id
+                      fullName:
+                        type: string
+                        example: "owner/repo"
+                      full_name:
+                        type: string
+                      owner:
+                        oneOf:
+                          - type: string
+                          - type: object
+                            properties:
+                              login:
+                                type: string
+                              name:
+                                type: string
+                              type:
+                                type: string
+                                example: "User"
+                      name:
+                        type: string
+                      defaultBranch:
+                        type: string
+                      default_branch:
+                        type: string
+                      isPrivate:
+                        type: boolean
+                      is_private:
+                        type: boolean
+                      private:
+                        type: boolean
+      responses:
+        '201':
+          description: Repositories synced
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      message:
+                        example: "Repositories synced"
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Repository'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized - Invalid internal service token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Internal service authentication not configured
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT access token obtained from login/signup endpoints
+    
+    InternalServiceAuth:
+      type: apiKey
+      in: header
+      name: X-Internal-Service-Token
+      description: |
+        Internal service authentication token for service-to-service communication.
+        
+        Can be provided via:
+        - Header: `X-Internal-Service-Token: <token>`
+        - Header: `X-Internal-Token: <token>`
+        - Header: `Authorization: Bearer <token>`
+        
+        Optional signature headers for enhanced security:
+        - `X-Internal-Timestamp`: Unix timestamp (seconds or milliseconds)
+        - `X-Internal-Signature`: HMAC-SHA256 signature of `{timestamp}.{METHOD}.{path}`
+
+
+
+  /github/installations:
+    get:
+      tags:
+        - GitHub
+      summary: List GitHub installations
+      description: |
+        Retrieves all GitHub App installations for the authenticated user.
+        By default, suspended installations are excluded from the results.
+        
+        **Use Case**: Frontend needs to discover installation IDs before calling
+        `/repositories/available?installationId={id}` endpoint.
+        
+        **Rate Limit**: 100 requests per 15 minutes per IP address.
+      operationId: listGitHubInstallations
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: include_suspended
+          in: query
+          description: |
+            Include suspended installations in the response.
+            By default, only active installations are returned.
+          required: false
+          schema:
+            type: boolean
+            default: false
+          examples:
+            excludeSuspended:
+              value: false
+              summary: Exclude suspended installations (default)
+            includeSuspended:
+              value: true
+              summary: Include suspended installations
+        - name: includeSuspended
+          in: query
+          description: |
+            Alternative camelCase parameter name for include_suspended.
+            Both parameter names are supported for convenience.
+          required: false
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Successfully retrieved GitHub installations
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - message
+                  - data
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                    description: Indicates the request was successful
+                  message:
+                    type: string
+                    example: "GitHub installations fetched"
+                    description: Human-readable success message
+                  data:
+                    type: object
+                    required:
+                      - installations
+                    properties:
+                      installations:
+                        type: array
+                        description: Array of GitHub installations owned by the user
+                        items:
+                          $ref: '#/components/schemas/GitHubInstallation'
+              examples:
+                singleInstallation:
+                  summary: User with one installation
+                  value:
+                    success: true
+                    message: "GitHub installations fetched"
+                    data:
+                      installations:
+                        - id: "550e8400-e29b-41d4-a716-446655440000"
+                          userId: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+                          installationId: 12345678
+                          accountLogin: "johndoe"
+                          accountType: "User"
+                          suspendedAt: null
+                          createdAt: "2024-01-15T10:30:00.000Z"
+                          updatedAt: "2024-01-15T10:30:00.000Z"
+                multipleInstallations:
+                  summary: User with multiple installations
+                  value:
+                    success: true
+                    message: "GitHub installations fetched"
+                    data:
+                      installations:
+                        - id: "550e8400-e29b-41d4-a716-446655440000"
+                          userId: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+                          installationId: 12345678
+                          accountLogin: "johndoe"
+                          accountType: "User"
+                          suspendedAt: null
+                          createdAt: "2024-01-15T10:30:00.000Z"
+                          updatedAt: "2024-01-15T10:30:00.000Z"
+                        - id: "660e8400-e29b-41d4-a716-446655440001"
+                          userId: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+                          installationId: 87654321
+                          accountLogin: "acme-corp"
+                          accountType: "Organization"
+                          suspendedAt: null
+                          createdAt: "2024-02-01T14:20:00.000Z"
+                          updatedAt: "2024-02-01T14:20:00.000Z"
+                noInstallations:
+                  summary: User with no installations
+                  value:
+                    success: true
+                    message: "GitHub installations fetched"
+                    data:
+                      installations: []
+                withSuspended:
+                  summary: Including suspended installations
+                  value:
+                    success: true
+                    message: "GitHub installations fetched"
+                    data:
+                      installations:
+                        - id: "550e8400-e29b-41d4-a716-446655440000"
+                          userId: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+                          installationId: 12345678
+                          accountLogin: "johndoe"
+                          accountType: "User"
+                          suspendedAt: null
+                          createdAt: "2024-01-15T10:30:00.000Z"
+                          updatedAt: "2024-01-15T10:30:00.000Z"
+                        - id: "770e8400-e29b-41d4-a716-446655440002"
+                          userId: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+                          installationId: 99999999
+                          accountLogin: "old-org"
+                          accountType: "Organization"
+                          suspendedAt: "2024-03-01T09:00:00.000Z"
+                          createdAt: "2023-12-01T08:00:00.000Z"
+                          updatedAt: "2024-03-01T09:00:00.000Z"
+        '401':
+          description: Unauthorized - Missing or invalid authentication token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                missingToken:
+                  summary: Missing authorization header
+                  value:
+                    success: false
+                    message: "Authorization header is required"
+                invalidToken:
+                  summary: Invalid or expired token
+                  value:
+                    success: false
+                    message: "Invalid or expired token"
+                malformedToken:
+                  summary: Malformed authorization header
+                  value:
+                    success: false
+                    message: "Authorization header must be in format: Bearer <token>"
+        '429':
+          description: Too Many Requests - Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                message: "Too many GitHub requests. Please try again later."
+          headers:
+            X-RateLimit-Limit:
+              description: Maximum number of requests allowed in the time window
+              schema:
+                type: integer
+                example: 100
+            X-RateLimit-Remaining:
+              description: Number of requests remaining in the current window
+              schema:
+                type: integer
+                example: 0
+            X-RateLimit-Reset:
+              description: Time when the rate limit resets (Unix timestamp)
+              schema:
+                type: integer
+                example: 1704110400
+            Retry-After:
+              description: Number of seconds to wait before retrying
+              schema:
+                type: integer
+                example: 900
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                message: "Internal server error"
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JWT access token obtained from `/auth/login` or `/auth/signup` endpoints.
+        Include the token in the Authorization header as: `Bearer <token>`
+
+  schemas:
+    GitHubInstallation:
+      type: object
+      required:
+        - id
+        - userId
+        - installationId
+        - accountLogin
+        - accountType
+        - suspendedAt
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Internal database UUID for this installation record
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        userId:
+          type: string
+          format: uuid
+          description: UUID of the user who owns this installation
+          example: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+        installationId:
+          type: integer
+          format: int64
+          description: |
+            GitHub App installation ID. This is the ID you need to pass to
+            `/repositories/available?installationId={id}` endpoint.
+          example: 12345678
+          minimum: 1
+        accountLogin:
+          type: string
+          description: GitHub account username or organization name
+          example: "johndoe"
+          maxLength: 255
+        accountType:
+          type: string
+          enum:
+            - User
+            - Organization
+          description: Type of GitHub account (personal user or organization)
+          example: "User"
+        suspendedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: |
+            Timestamp when the installation was suspended.
+            Null if the installation is active.
+          example: null
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when the installation was first created
+          example: "2024-01-15T10:30:00.000Z"
+        updatedAt:
+          type: string
+          format: date-time
+          description: Timestamp when the installation was last updated
+          example: "2024-01-15T10:30:00.000Z"
+
+    Error:
+      type: object
+      required:
+        - success
+        - message
+      properties:
+        success:
+          type: boolean
+          example: false
+          description: Always false for error responses
+        message:
+          type: string
+          description: Human-readable error message
+          example: "Authorization header is required"
+        details:
+          type: object
+          description: Optional additional error details
+          nullable: true

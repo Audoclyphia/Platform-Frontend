@@ -64,6 +64,7 @@ export function AnimatedLogo({
             "inline-block transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]",
             "text-[var(--teal)]",
             "group-hover:translate-y-[-2px] group-hover:brightness-125",
+            "motion-reduce:transform-none",
             "font-sans font-semibold tracking-tight"
           )}
           style={{ transitionDelay: "0ms" }}
@@ -77,6 +78,7 @@ export function AnimatedLogo({
             "inline-block transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]",
             "text-[var(--ember)]",
             "group-hover:translate-y-[-3px] group-hover:brightness-110",
+            "motion-reduce:transform-none",
             "font-serif font-normal"
           )}
           style={{ transitionDelay: "40ms" }}
@@ -90,6 +92,7 @@ export function AnimatedLogo({
             "inline-block transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]",
             "text-[var(--papyrus)]",
             "group-hover:translate-y-[-1px] group-hover:text-[var(--foreground)]",
+            "motion-reduce:transform-none",
             "font-serif italic"
           )}
           style={{ transitionDelay: "80ms" }}
@@ -113,7 +116,7 @@ function LogoIcon({ size }: { size: AnimatedLogoProps["size"] }) {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      className="flex-shrink-0 transition-transform duration-300 group-hover:rotate-3"
+      className="flex-shrink-0 transition-transform duration-300 group-hover:rotate-3 motion-reduce:transform-none"
     >
       {/* Outer diamond frame — Rosetta stone geometry */}
       <rect

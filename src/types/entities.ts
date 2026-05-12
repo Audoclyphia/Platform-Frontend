@@ -11,9 +11,29 @@ export interface User {
   createdAt: string;
 }
 
+export interface GitHubInstallation {
+  id: string;
+  userId: string;
+  installationId: number;
+  accountLogin: string;
+  accountType: "User" | "Organization";
+  suspendedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 // ── Projects ──────────────────────────────────
 
-export interface Project {
+export interface RepoStatusCounts {
+  repoCount: number;
+  indexedCount: number;
+  pendingCount: number;
+  indexingCount: number;
+  errorCount: number;
+  suspendedCount: number;
+}
+
+export interface Project extends RepoStatusCounts {
   id: string;
   name: string;
   description: string | null;
@@ -29,7 +49,8 @@ export interface CreateProjectBody {
   description?: string;
   isPublic?: boolean;
   publicUrlSlug?: string;
-  repositoryIds?: number[]; // github repo IDs to add immediately
+  /** GitHub repo IDs (githubRepoId integers) to link at creation time */
+  repositoryIds?: number[];
 }
 
 export interface UpdateProjectBody {
