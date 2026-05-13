@@ -29,31 +29,9 @@ export function ConnectGitHubStep({ onInstallationFound }: ConnectGitHubStepProp
 
   const activeInstallations = installations?.filter((i) => !i.suspendedAt) ?? [];
 
-  // Handle GitHub redirect back to the app with installation_id
-  useEffect(() => {
-    const installationId = searchParams.get("installation_id");
-    const setupAction = searchParams.get("setup_action");
-
-    if (installationId && setupAction === "install" && !isLinking) {
-      setIsLinking(true);
-      const linkInstallation = async () => {
-        try {
-          // This endpoint will connect the installation to the user in the backend
-          await apiFetch(`/github/installations`, {
-            method: "POST",
-            body: JSON.stringify({ installationId: parseInt(installationId, 10),  }),
-          });
-        } catch (error) {
-          console.error("Failed to link installation:", error);
-        } finally {
-          // Close the popup window after the process
-          window.close();
-        }
-      };
-
-      linkInstallation();
-    }
-  }, [searchParams, isLinking]);
+  // We rely on the popup window redirecting to /github/callback 
+  // which will process the installation_id and then close itself.
+  // Our polling will detect the newly added installation.
 
   useEffect(() => {
     if (!isPolling) return;

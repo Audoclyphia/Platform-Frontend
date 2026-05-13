@@ -78,6 +78,7 @@ export interface Repository {
   status: RepoStatus;
   lastSyncedAt: string | null;
   installationId: number;
+  isSupported: boolean;
 }
 
 export interface AvailableRepo {
@@ -86,6 +87,7 @@ export interface AvailableRepo {
   defaultBranch: string;
   isPrivate: boolean;
   installationId: number;
+  isSupported: boolean;
 }
 
 export interface AddRepositoryBody {

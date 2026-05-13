@@ -5,11 +5,15 @@ import { ProjectCreateForm } from "@/components/projects/ProjectCreateForm";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { Project } from "@/types";
+import { useUIStore } from "@/stores/ui-store";
 
 export default function NewProjectPage() {
   const router = useRouter();
 
+  const { showGlobalLoader } = useUIStore();
+
   const handleSuccess = (project: Project) => {
+    showGlobalLoader("Setting up your dashboard...");
     router.push(`/projects/${project.id}`);
   };
 

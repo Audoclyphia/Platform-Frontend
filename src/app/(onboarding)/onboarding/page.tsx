@@ -11,6 +11,7 @@ import type { GitHubInstallation, Project } from "@/types";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { UserAccountDropdown } from "@/components/dashboard/UserAccountDropdown";
+import { useUIStore } from "@/stores/ui-store";
 
 type Step = 1 | 2 | 3;
 
@@ -29,7 +30,10 @@ export default function OnboardingPage() {
     setCurrentStep(3);
   };
 
+  const { showGlobalLoader } = useUIStore();
+
   const handleProjectCreated = (project: Project) => {
+    showGlobalLoader("Setting up your dashboard...");
     router.push(`/projects/${project.id}`);
   };
 

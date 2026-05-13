@@ -75,44 +75,96 @@ export default function ProjectRepositoriesPage() {
               </Button>
             </div>
           ) : (
-            <div className="divide-y divide-[var(--border)]">
-              {repositories.map((repo) => (
-                <div key={repo.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-6 gap-4 hover:bg-slate-800/20 transition-colors">
-                  <div className="flex items-start gap-4">
-                    <div className="mt-1 bg-slate-800 p-2 rounded-md">
-                      <Github className="w-5 h-5 text-slate-300" />
-                    </div>
-                    <div>
-                      <h3 className="font-medium text-slate-200">{repo.fullName}</h3>
-                      <div className="flex items-center gap-4 mt-1 text-xs text-slate-400">
-                        <span className="flex items-center gap-1">
-                          <GitBranch className="w-3 h-3" />
-                          {repo.defaultBranch}
-                        </span>
-                        <span>•</span>
-                        <StatusBadge status={repo.status} />
+            <div className="flex flex-col">
+              {/* Supported Repositories */}
+              {repositories.filter(repo => repo.isSupported !== false).length > 0 && (
+                <div className="divide-y divide-[var(--border)]">
+                  {repositories.filter(repo => repo.isSupported !== false).map((repo) => (
+                    <div key={repo.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-6 gap-4 hover:bg-slate-800/20 transition-colors">
+                      <div className="flex items-start gap-4">
+                        <div className="mt-1 bg-slate-800 p-2 rounded-md">
+                          <Github className="w-5 h-5 text-slate-300" />
+                        </div>
+                        <div>
+                          <h3 className="font-medium text-slate-200">{repo.fullName}</h3>
+                          <div className="flex items-center gap-4 mt-1 text-xs text-slate-400">
+                            <span className="flex items-center gap-1">
+                              <GitBranch className="w-3 h-3" />
+                              {repo.defaultBranch}
+                            </span>
+                            <span>•</span>
+                            <StatusBadge status={repo.status} />
+                          </div>
+                          {repo.lastSyncedAt && (
+                            <p className="text-xs text-slate-500 mt-2 flex items-center gap-1">
+                              <RefreshCw className="w-3 h-3" />
+                              Last synced {formatDistanceToNow(new Date(repo.lastSyncedAt), { addSuffix: true })}
+                            </p>
+                          )}
+                        </div>
                       </div>
-                      {repo.lastSyncedAt && (
-                        <p className="text-xs text-slate-500 mt-2 flex items-center gap-1">
-                          <RefreshCw className="w-3 h-3" />
-                          Last synced {formatDistanceToNow(new Date(repo.lastSyncedAt), { addSuffix: true })}
-                        </p>
-                      )}
+                      <div className="flex items-center gap-2 self-start sm:self-auto">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          onClick={() => removeRepo(repo.id)}
+                          disabled={isRemoving}
+                          className="text-red-400 hover:text-red-300 hover:bg-red-400/10"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
                     </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Unsupported Repositories */}
+              {repositories.filter(repo => repo.isSupported === false).length > 0 && (
+                <div className="border-t border-[var(--border)]">
+                  <div className="px-6 py-4 bg-slate-900/50 flex items-center gap-2 border-b border-[var(--border)]">
+                    <AlertCircle className="w-4 h-4 text-amber-500" />
+                    <h3 className="text-sm font-medium text-amber-500">Unsupported Repositories</h3>
+                    <span className="text-xs text-slate-500 ml-auto">These repositories lack supported primary languages</span>
                   </div>
-                  <div className="flex items-center gap-2 self-start sm:self-auto">
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      onClick={() => removeRepo(repo.id)}
-                      disabled={isRemoving}
-                      className="text-red-400 hover:text-red-300 hover:bg-red-400/10"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
+                  <div className="divide-y divide-[var(--border)] opacity-75 bg-slate-950/30">
+                    {repositories.filter(repo => repo.isSupported === false).map((repo) => (
+                      <div key={repo.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-6 gap-4 hover:bg-slate-800/20 transition-colors">
+                        <div className="flex items-start gap-4">
+                          <div className="mt-1 bg-slate-800/50 p-2 rounded-md">
+                            <Github className="w-5 h-5 text-slate-500" />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h3 className="font-medium text-slate-400">{repo.fullName}</h3>
+                              <span className="text-[10px] uppercase font-bold tracking-wider text-amber-600 bg-amber-500/10 px-1.5 py-0.5 rounded">
+                                Unsupported
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-4 mt-1 text-xs text-slate-500">
+                              <span className="flex items-center gap-1">
+                                <GitBranch className="w-3 h-3" />
+                                {repo.defaultBranch}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 self-start sm:self-auto">
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            onClick={() => removeRepo(repo.id)}
+                            disabled={isRemoving}
+                            className="text-red-400 hover:text-red-300 hover:bg-red-400/10"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              ))}
+              )}
             </div>
           )}
         </CardContent>
@@ -213,11 +265,27 @@ function AddRepositoryForm({ projectId, onSuccess }: { projectId: string; onSucc
                 <SelectValue placeholder="Select a repository" />
               </SelectTrigger>
               <SelectContent className="bg-slate-900 border-slate-800">
-                {availableRepos.map((repo) => (
-                  <SelectItem key={repo.githubRepoId} value={repo.githubRepoId.toString()}>
-                    {repo.fullName}
-                  </SelectItem>
-                ))}
+                {availableRepos.map((repo) => {
+                  const isSupported = repo.isSupported !== false;
+                  return (
+                    <SelectItem 
+                      key={repo.githubRepoId} 
+                      value={repo.githubRepoId.toString()}
+                      disabled={!isSupported}
+                      className={!isSupported ? "opacity-50" : ""}
+                      title={!isSupported ? "Unsupported language" : undefined}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span>{repo.fullName}</span>
+                        {!isSupported && (
+                          <span className="text-[10px] uppercase font-bold tracking-wider text-amber-600 bg-amber-500/10 px-1.5 py-0.5 rounded">
+                            Unsupported
+                          </span>
+                        )}
+                      </div>
+                    </SelectItem>
+                  );
+                })}
               </SelectContent>
             </Select>
           )}

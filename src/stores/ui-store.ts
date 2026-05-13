@@ -14,6 +14,9 @@ interface UIState {
   // Generic modal (keyed by string ID)
   activeModal: string | null;
   activeModalData: unknown;
+  // Global Loader
+  isGlobalLoading: boolean;
+  globalLoadingMessage: string;
 }
 
 interface UIActions {
@@ -24,6 +27,8 @@ interface UIActions {
   closeSearch: () => void;
   openModal: (id: string, data?: unknown) => void;
   closeModal: () => void;
+  showGlobalLoader: (message?: string) => void;
+  hideGlobalLoader: () => void;
 }
 
 export const useUIStore = create<UIState & UIActions>((set) => ({
@@ -33,6 +38,8 @@ export const useUIStore = create<UIState & UIActions>((set) => ({
   searchOpen: false,
   activeModal: null,
   activeModalData: null,
+  isGlobalLoading: false,
+  globalLoadingMessage: "Loading...",
 
   // ── Actions ────────────────────────────────
   toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
@@ -45,4 +52,9 @@ export const useUIStore = create<UIState & UIActions>((set) => ({
   openModal: (id, data = null) =>
     set({ activeModal: id, activeModalData: data }),
   closeModal: () => set({ activeModal: null, activeModalData: null }),
+
+  showGlobalLoader: (message = "Loading...") => 
+    set({ isGlobalLoading: true, globalLoadingMessage: message }),
+  hideGlobalLoader: () => 
+    set({ isGlobalLoading: false }),
 }));

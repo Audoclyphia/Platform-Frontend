@@ -184,25 +184,37 @@ export function ProjectCreateForm({
                     ) : availableRepos && availableRepos.length > 0 ? (
                       <div className="grid gap-3 sm:grid-cols-2">
                         {availableRepos.map((repo) => {
+                          const isSupported = repo.isSupported !== false; // default to true if undefined
                           const isSelected = selectedRepoIds.includes(repo.githubRepoId);
-                          return (
+                          
+                          const cardContent = (
                             <div
                               key={repo.githubRepoId}
-                              onClick={() => toggleRepo(repo.githubRepoId)}
+                              onClick={() => isSupported && toggleRepo(repo.githubRepoId)}
                               className={cn(
-                                "flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-colors",
+                                "flex items-start gap-3 p-4 rounded-lg border transition-colors relative",
+                                isSupported ? "cursor-pointer" : "cursor-not-allowed opacity-60",
                                 isSelected 
                                   ? "border-[var(--teal)] bg-[var(--teal)]/10" 
-                                  : "border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)]"
+                                  : "border-[var(--border)] bg-[var(--card)]",
+                                isSupported && !isSelected && "hover:bg-[var(--muted)]"
                               )}
+                              title={!isSupported ? "This repository is currently unsupported due to its primary languages." : undefined}
                             >
                               <div className={cn("mt-0.5", isSelected ? "text-[var(--teal)]" : "text-muted-foreground")}>
                                 {isSelected ? <CheckCircle2 className="w-5 h-5" /> : <Circle className="w-5 h-5" />}
                               </div>
-                              <div className="space-y-1">
-                                <p className="text-sm font-medium leading-none text-foreground">
-                                  {repo.fullName}
-                                </p>
+                              <div className="space-y-1 w-full">
+                                <div className="flex items-center justify-between w-full">
+                                  <p className="text-sm font-medium leading-none text-foreground truncate max-w-[200px]" title={repo.fullName}>
+                                    {repo.fullName}
+                                  </p>
+                                  {!isSupported && (
+                                    <span className="text-[10px] uppercase font-bold tracking-wider text-amber-600 bg-amber-500/10 px-1.5 py-0.5 rounded ml-2 whitespace-nowrap">
+                                      Unsupported
+                                    </span>
+                                  )}
+                                </div>
                                 <p className="text-xs text-muted-foreground">
                                   Branch: {repo.defaultBranch}
                                   {repo.isPrivate ? " • Private" : " • Public"}
@@ -210,6 +222,8 @@ export function ProjectCreateForm({
                               </div>
                             </div>
                           );
+                          
+                          return cardContent;
                         })}
                       </div>
                     ) : (

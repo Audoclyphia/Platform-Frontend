@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 import { AuthProvider } from "@/components/providers/AuthProvider";
+import { GlobalLoaderHost } from "@/components/ui/global-loader-host";
 
 /* ─── Fonts ─── */
 const outfit = Outfit({
@@ -120,6 +121,7 @@ export default function RootLayout({
           <QueryProvider>
             <AuthProvider>
               {children}
+              <GlobalLoaderHost />
               <Toaster
                 position="bottom-right"
                 toastOptions={{
