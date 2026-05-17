@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 interface ProjectCreateFormProps {
   onSuccess: (project: Project) => void;
   onCancel?: () => void;
+  onCollectData?: (data: any) => void;
   preselectedInstallationId?: string;
   isInsideWizard?: boolean;
 }
@@ -24,6 +25,7 @@ interface ProjectCreateFormProps {
 export function ProjectCreateForm({ 
   onSuccess, 
   onCancel, 
+  onCollectData,
   preselectedInstallationId,
   isInsideWizard = false 
 }: ProjectCreateFormProps) {
@@ -56,14 +58,21 @@ export function ProjectCreateForm({
       return;
     }
 
+    const projectData = {
+      name,
+      description,
+      publicUrlSlug,
+      isPublic,
+      repositoryIds: selectedRepoIds.length > 0 ? selectedRepoIds : undefined,
+    };
+
+    if (isInsideWizard && onCollectData) {
+      onCollectData(projectData);
+      return;
+    }
+
     createProject(
-      {
-        name,
-        description,
-        publicUrlSlug,
-        isPublic,
-        repositoryIds: selectedRepoIds.length > 0 ? selectedRepoIds : undefined,
-      },
+      projectData,
       {
         onSuccess: (project) => {
           onSuccess(project);
@@ -267,7 +276,7 @@ export function ProjectCreateForm({
            )}
            <Button type="submit" disabled={isCreating || !name.trim()} className={cn("bg-[var(--teal)] hover:bg-[var(--teal)]/90 text-[var(--primary-foreground)]", !onCancel && "ml-auto")}>
               {isCreating && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-              Create Project
+              {onCollectData ? "Next" : "Create Project"}
             </Button>
         </div>
       )}

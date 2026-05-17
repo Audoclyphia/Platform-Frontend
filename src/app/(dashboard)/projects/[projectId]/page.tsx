@@ -219,7 +219,7 @@ export default function ProjectOverviewPage() {
                       </td>
                       <td className="px-6 py-4 text-right">
                         <Link 
-                          href={`/projects/${projectId}/repos/${repo.id}/config`}
+                          href={`/projects/${projectId}/repositories/${repo.id}/config`}
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--muted)] hover:bg-[var(--teal)]/10 hover:text-[var(--teal)] transition-all border border-[var(--border)]"
                         >
                           <Settings size={14} />

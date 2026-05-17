@@ -13,6 +13,10 @@ interface ReviewReposStepProps {
 export function ReviewReposStep({ installation, onProceed }: ReviewReposStepProps) {
   const { data: availableRepos, isLoading: isLoadingRepos } = useAvailableRepositories(installation.installationId);
   
+  if (availableRepos) {
+    console.log("Repositories found for installation", installation.installationId, ":", availableRepos);
+  }
+  
   const supportedRepos = availableRepos?.filter(repo => repo.isSupported !== false) || [];
   const unsupportedRepos = availableRepos?.filter(repo => repo.isSupported === false) || [];
   const hasSupportedRepos = supportedRepos.length > 0;

@@ -6,20 +6,22 @@ import { StepProgressBar } from "@/components/onboarding/StepIndicator";
 import { ConnectGitHubStep } from "@/components/onboarding/ConnectGitHubStep";
 import { ReviewReposStep } from "@/components/onboarding/ReviewReposStep";
 import { ProjectCreateForm } from "@/components/projects/ProjectCreateForm";
+import { ConfigureStep } from "@/components/onboarding/ConfigureStep";
 import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
-import type { GitHubInstallation, Project } from "@/types";
+import type { GitHubInstallation, Project, CreateProjectBody } from "@/types";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { UserAccountDropdown } from "@/components/dashboard/UserAccountDropdown";
 import { useUIStore } from "@/stores/ui-store";
 
-type Step = 1 | 2 | 3;
+type Step = 1 | 2 | 3 | 4;
 
 export default function OnboardingPage() {
   const router = useRouter();
   const { data: session } = useSession();
   const [currentStep, setCurrentStep] = useState<Step>(1);
   const [installation, setInstallation] = useState<GitHubInstallation | null>(null);
+  const [pendingProjectData, setPendingProjectData] = useState<CreateProjectBody | null>(null);
 
   const handleInstallationFound = (inst: GitHubInstallation) => {
     setInstallation(inst);
@@ -32,9 +34,16 @@ export default function OnboardingPage() {
 
   const { showGlobalLoader } = useUIStore();
 
-  const handleProjectCreated = (project: Project) => {
-    showGlobalLoader("Setting up your dashboard...");
-    router.push(`/projects/${project.id}`);
+  const handleProjectCollected = (data: CreateProjectBody) => {
+    setPendingProjectData(data);
+    setCurrentStep(4);
+  };
+
+  const handleConfigComplete = (project: Project) => {
+    if (project) {
+      showGlobalLoader("Setting up your dashboard...");
+      router.push(`/projects/${project.id}`);
+    }
   };
 
   return (
@@ -51,7 +60,7 @@ export default function OnboardingPage() {
         {/* Center: Progress Indicator - Hidden on extra small screens */}
         <div className="flex justify-center px-4">
           <div className="sm:hidden text-[10px] font-mono font-bold text-[var(--teal)] bg-[var(--teal)]/10 px-2 py-0.5 rounded-full border border-[var(--teal)]/20">
-            STEP {currentStep}/3
+            STEP {currentStep}/4
           </div>
           <div className="hidden sm:block">
             <StepProgressBar currentStep={currentStep} />
@@ -68,7 +77,7 @@ export default function OnboardingPage() {
 
       {/* ── Main Content ── */}
       <main className="flex-1 flex flex-col items-center justify-center p-6 md:p-12">
-        <div className="w-full max-w-2xl">
+        <div className={currentStep === 4 ? "w-full max-w-6xl" : "w-full max-w-2xl"}>
           {currentStep === 1 && (
             <ConnectGitHubStep onInstallationFound={handleInstallationFound} />
           )}
@@ -83,12 +92,22 @@ export default function OnboardingPage() {
           {currentStep === 3 && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
               <ProjectCreateForm
-                onSuccess={handleProjectCreated}
+                onSuccess={() => {}}
+                onCollectData={handleProjectCollected}
                 onCancel={() => setCurrentStep(2)}
                 preselectedInstallationId={installation?.installationId.toString()}
                 isInsideWizard={true}
               />
             </div>
+          )}
+
+          {currentStep === 4 && pendingProjectData && (
+            <ConfigureStep
+              pendingProjectData={pendingProjectData}
+              installationId={installation?.installationId.toString()}
+              onComplete={handleConfigComplete}
+              onBack={() => setCurrentStep(3)}
+            />
           )}
         </div>
       </main>

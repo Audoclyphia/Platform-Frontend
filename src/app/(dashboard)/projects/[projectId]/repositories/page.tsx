@@ -8,7 +8,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Loader2, Plus, Trash2, GitBranch, RefreshCw, AlertCircle } from "lucide-react";
+import { Loader2, Plus, Trash2, GitBranch, RefreshCw, AlertCircle, Settings } from "lucide-react";
 import { Github } from "@/components/ui/social-icons";
 import { formatDistanceToNow } from "date-fns";
 import { type Repository } from "@/types";
@@ -104,6 +104,17 @@ export default function ProjectRepositoriesPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2 self-start sm:self-auto">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            window.location.href = `/projects/${projectId}/repositories/${repo.id}/config`;
+                          }}
+                          className="text-[var(--teal)] hover:text-[var(--teal)]/80 hover:bg-[var(--teal)]/10"
+                        >
+                          <Settings size={14} className="mr-1.5" />
+                          Configure
+                        </Button>
                         <Button 
                           variant="ghost" 
                           size="sm" 
