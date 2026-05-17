@@ -6,3 +6,4 @@ export * from "./use-config";
 export * from "./use-auth";
 export * from "./use-github";
 export * from "./use-websocket-notifications";
+export * from "./use-chatbot";

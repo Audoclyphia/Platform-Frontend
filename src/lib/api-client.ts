@@ -63,7 +63,7 @@ export async function apiFetch<T>(
 ): Promise<T> {
   // Server-side: hit backend directly; Client-side: use the proxy
   const isServer = typeof window === "undefined";
-  const base = isServer ? BACKEND_URL : "/api";
+  const base = isServer ? BACKEND_URL : "/api/proxy";
   const url = `${base}${path.startsWith("/") ? path : `/${path}`}`;
 
   const headers = new Headers(init.headers);

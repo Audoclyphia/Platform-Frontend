@@ -155,3 +155,55 @@ export interface ApiResponse<T> {
   message: string;
   data: T;
 }
+
+// ── Chatbot ───────────────────────────────────
+
+export interface ChatSession {
+  session_id: string;
+  user_id: string;
+  project_id: string;
+  repo_id: string;
+  created_at?: string;
+  updated_at?: string;
+  /** Derived label shown in UI — first message preview or timestamp */
+  title?: string;
+}
+
+export type ChatRole = "user" | "assistant" | "system";
+
+export interface ChatMessage {
+  role: ChatRole;
+  content: string;
+  timestamp?: string;
+}
+
+/** A single NDJSON chunk from POST /chat/stream */
+export interface ChatStreamChunk {
+  type: "text" | "thinking" | "error" | "done";
+  content?: string;
+  session_id?: string;
+  error?: string;
+}
+
+export interface ChatRequest {
+  query: string;
+  user_id: string;
+  project_id: string;
+  repo_id: string;
+  session_id?: string | null;
+  think: boolean;
+}
+
+export interface CreateSessionRequest {
+  user_id: string;
+  project_id: string;
+  repo_id: string;
+}
+
+export interface ChatHistoryResponse {
+  history: ChatMessage[];
+}
+
+export interface ChatSessionsResponse {
+  sessions: ChatSession[];
+}
