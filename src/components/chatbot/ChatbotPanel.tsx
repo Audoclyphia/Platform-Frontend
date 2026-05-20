@@ -161,8 +161,8 @@ export function ChatbotPanel({ projectId, onClose }: ChatbotPanelProps) {
         queryClient.invalidateQueries({
           queryKey: chatbotKeys.sessionsByProject(projectId, selectedRepoId === "all" ? null : selectedRepoId),
         });
-        // Invalidate history so it can be re-fetched later
-        if (sid) {
+        // Invalidate history only for newly created sessions
+        if (sid && sid !== activeSessionId) {
           queryClient.invalidateQueries({
             queryKey: chatbotKeys.history(sid),
           });

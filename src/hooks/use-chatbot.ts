@@ -72,8 +72,19 @@ export function useChatSessions(projectId: string, repoId: string | null) {
       }
       const data = await chatbotFetch<ChatSession[] | { sessions?: ChatSession[] }>(url);
       // Backend may return array or { sessions: [] }
-      if (Array.isArray(data)) return data as ChatSession[];
-      return (data as { sessions?: ChatSession[] }).sessions ?? [];
+      const sessions = Array.isArray(data)
+        ? (data as ChatSession[])
+        : ((data as { sessions?: ChatSession[] }).sessions ?? []);
+      // Normalize DB shape (id) to UI shape (session_id)
+      const normalized = sessions.map((session: ChatSession & { id?: string }) => ({
+        ...session,
+        session_id: session.session_id || session.id || "",
+      }));
+      // For the "all" selection, show only sessions not tied to a single repo
+      if (repoId === null) {
+        return normalized.filter((session) => !session.repo_id || session.repo_id === "all");
+      }
+      return normalized;
     },
     enabled: !!projectId,
     staleTime: 30 * 1000, // 30 s
