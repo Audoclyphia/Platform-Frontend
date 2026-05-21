@@ -1,7 +1,8 @@
 "use client";
 
 import { useProject } from "@/hooks/use-projects";
-import { Loader2, Box, Settings, Users, FolderGit2, FileText, ArrowLeft } from "lucide-react";
+import { Box, Settings, Users, FolderGit2, FileText, ArrowLeft } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useParams } from "next/navigation";
@@ -14,11 +15,25 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-        <Loader2 className="h-8 w-8 animate-spin text-[var(--teal)]" />
-        <p className="font-sans text-sm text-muted-foreground italic">
-          Loading project details...
-        </p>
+      <div className="flex flex-col gap-8 animate-in fade-in duration-500">
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-4 w-24" />
+          <div className="space-y-2">
+            <Skeleton className="h-10 w-64" />
+            <Skeleton className="h-4 w-96 max-w-full" />
+          </div>
+        </div>
+        <div className="border-b border-[var(--border)]">
+          <div className="flex space-x-8">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <Skeleton key={i} className="h-8 w-20 mb-2" />
+            ))}
+          </div>
+        </div>
+        <div className="mt-2 space-y-4">
+          <Skeleton className="h-[200px] w-full rounded-xl" />
+          <Skeleton className="h-[300px] w-full rounded-xl" />
+        </div>
       </div>
     );
   }

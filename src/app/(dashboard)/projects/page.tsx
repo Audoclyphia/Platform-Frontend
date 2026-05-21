@@ -2,7 +2,8 @@
 
 import { useProjects } from "@/hooks/use-projects";
 import { useGitHubInstallations } from "@/hooks/use-github";
-import { Loader2, Plus, ArrowRight } from "lucide-react";
+import { Plus, ArrowRight } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { useEffect } from "react";
@@ -22,11 +23,19 @@ export default function ProjectsPage() {
 
   if (isLoadingProjects || isLoadingInstallations) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-        <Loader2 className="h-8 w-8 animate-spin text-[var(--teal)]" />
-        <p className="font-sans text-sm text-muted-foreground italic">
-          Fetching your documentation universe...
-        </p>
+      <div className="flex flex-col gap-8 animate-in fade-in duration-500">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <Skeleton className="h-10 w-48" />
+            <Skeleton className="h-4 w-96 max-w-full" />
+          </div>
+          <Skeleton className="h-10 w-32 rounded-lg" />
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-[220px] rounded-xl" />
+          ))}
+        </div>
       </div>
     );
   }

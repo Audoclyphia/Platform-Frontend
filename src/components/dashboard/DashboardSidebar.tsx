@@ -72,11 +72,11 @@ export function DashboardSidebar() {
         >
           {collapsed ? (
             <Tooltip>
-              <TooltipTrigger render={<Link href="/projects" aria-label="Audoclyphia home" onClick={() => setMobileSidebarOpen(false)} />} />
+              <TooltipTrigger render={<Link href="/" aria-label="Audoclyphia home" onClick={() => setMobileSidebarOpen(false)} />} />
               <TooltipContent side="right">Audoclyphia</TooltipContent>
             </Tooltip>
           ) : (
-            <Link href="/projects" aria-label="Audoclyphia home" onClick={() => setMobileSidebarOpen(false)}>
+            <Link href="/" aria-label="Audoclyphia home" onClick={() => setMobileSidebarOpen(false)}>
               <AnimatedLogo size="sm" />
             </Link>
           )}

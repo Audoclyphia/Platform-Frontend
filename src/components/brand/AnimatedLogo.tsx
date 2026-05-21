@@ -41,7 +41,7 @@ export function AnimatedLogo({
     <span
       ref={logoRef}
       className={cn(
-        "inline-flex items-center gap-2 select-none cursor-default group",
+        "inline-flex items-center gap-2 select-none cursor-pointer group",
         layout === "stacked" && "flex-col gap-1",
         className
       )}

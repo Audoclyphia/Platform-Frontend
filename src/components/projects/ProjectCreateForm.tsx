@@ -170,7 +170,13 @@ export function ProjectCreateForm({
                     <Label>Select GitHub Installation</Label>
                     <Select value={selectedInstallationId} onValueChange={(v) => setSelectedInstallationId(v || "")}>
                       <SelectTrigger className="w-[300px] bg-[var(--input)] border-[var(--border)]">
-                        <SelectValue placeholder="Choose installation account..." />
+                        {selectedInstallationId ? (
+                          <span className="text-sm">
+                            {installations.find(i => i.installationId.toString() === selectedInstallationId)?.accountLogin ?? selectedInstallationId}
+                          </span>
+                        ) : (
+                          <span className="text-sm text-muted-foreground">Choose installation account...</span>
+                        )}
                       </SelectTrigger>
                       <SelectContent>
                         {installations.map((inst) => (

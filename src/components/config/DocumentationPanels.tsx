@@ -95,72 +95,80 @@ export function ReadmeConfigPanel({
             <div className="space-y-6">
               <div className="space-y-2">
                 <Label className="text-xs uppercase tracking-widest text-muted-foreground">Target Audience</Label>
-                <Select 
-                  value={value.audience || "developers"} 
-                  onValueChange={(v) => v && onChange({ ...value, audience: v as ReadmeAudience })}
-                >
-                  <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="users">End Users</SelectItem>
-                    <SelectItem value="developers">Developers (API focus)</SelectItem>
-                    <SelectItem value="contributors">Contributors</SelectItem>
-                    <SelectItem value="internal">Internal Team</SelectItem>
-                  </SelectContent>
-                </Select>
+                {(() => {
+                  const audienceLabels: Record<string, string> = { users: "End Users", developers: "Developers (API focus)", contributors: "Contributors", internal: "Internal Team" };
+                  const a = value.audience || "developers";
+                  return (
+                    <Select value={a} onValueChange={(v) => v && onChange({ ...value, audience: v as ReadmeAudience })}>
+                      <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
+                        <SelectValue>{audienceLabels[a]}</SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="users">End Users</SelectItem>
+                        <SelectItem value="developers">Developers (API focus)</SelectItem>
+                        <SelectItem value="contributors">Contributors</SelectItem>
+                        <SelectItem value="internal">Internal Team</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  );
+                })()}
               </div>
 
               <div className="space-y-2">
                 <Label className="text-xs uppercase tracking-widest text-muted-foreground">Primary Goal</Label>
-                <Select 
-                  value={value.goal || "get_started_fast"} 
-                  onValueChange={(v) => v && onChange({ ...value, goal: v as ReadmeGoal })}
-                >
-                  <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="get_started_fast">Get Started Fast</SelectItem>
-                    <SelectItem value="api_reference">API Reference</SelectItem>
-                    <SelectItem value="contribution_focused">How to Contribute</SelectItem>
-                    <SelectItem value="architecture_overview">Architecture Deep-dive</SelectItem>
-                  </SelectContent>
-                </Select>
+                {(() => {
+                  const goalLabels: Record<string, string> = { get_started_fast: "Get Started Fast", api_reference: "API Reference", contribution_focused: "How to Contribute", architecture_overview: "Architecture Deep-dive" };
+                  const g = value.goal || "get_started_fast";
+                  return (
+                    <Select value={g} onValueChange={(v) => v && onChange({ ...value, goal: v as ReadmeGoal })}>
+                      <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
+                        <SelectValue>{goalLabels[g]}</SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="get_started_fast">Get Started Fast</SelectItem>
+                        <SelectItem value="api_reference">API Reference</SelectItem>
+                        <SelectItem value="contribution_focused">How to Contribute</SelectItem>
+                        <SelectItem value="architecture_overview">Architecture Deep-dive</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  );
+                })()}
               </div>
             </div>
 
             <div className="space-y-6">
               <div className="space-y-2">
                 <Label className="text-xs uppercase tracking-widest text-muted-foreground">Tone & Style</Label>
-                <div className="grid grid-cols-2 gap-4">
-                  <Select 
-                    value={value.tone || "neutral"} 
-                    onValueChange={(v) => v && onChange({ ...value, tone: v as ReadmeTone })}
-                  >
-                    <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
-                      <SelectValue placeholder="Tone" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="neutral">Neutral</SelectItem>
-                      <SelectItem value="friendly">Friendly</SelectItem>
-                      <SelectItem value="formal">Formal</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <Select 
-                    value={value.verbosity || "standard"} 
-                    onValueChange={(v) => v && onChange({ ...value, verbosity: v as ReadmeVerbosity })}
-                  >
-                    <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
-                      <SelectValue placeholder="Verbosity" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="minimal">Minimal</SelectItem>
-                      <SelectItem value="standard">Standard</SelectItem>
-                      <SelectItem value="detailed">Detailed</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                {(() => {
+                  const toneLabels: Record<string, string> = { neutral: "Neutral", friendly: "Friendly", formal: "Formal" };
+                  const verbosityLabels: Record<string, string> = { minimal: "Minimal", standard: "Standard", detailed: "Detailed" };
+                  const t = value.tone || "neutral";
+                  const vb = value.verbosity || "standard";
+                  return (
+                    <div className="grid grid-cols-2 gap-4">
+                      <Select value={t} onValueChange={(v) => v && onChange({ ...value, tone: v as ReadmeTone })}>
+                        <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
+                          <SelectValue>{toneLabels[t]}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="neutral">Neutral</SelectItem>
+                          <SelectItem value="friendly">Friendly</SelectItem>
+                          <SelectItem value="formal">Formal</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <Select value={vb} onValueChange={(v) => v && onChange({ ...value, verbosity: v as ReadmeVerbosity })}>
+                        <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
+                          <SelectValue>{verbosityLabels[vb]}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="minimal">Minimal</SelectItem>
+                          <SelectItem value="standard">Standard</SelectItem>
+                          <SelectItem value="detailed">Detailed</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  );
+                })()}
               </div>
 
               <div className="flex items-center justify-between p-4 rounded-lg border border-[var(--border)] bg-[var(--muted)]/20">
@@ -168,19 +176,22 @@ export function ReadmeConfigPanel({
                   <Label className="text-sm">Badges Policy</Label>
                   <p className="text-[10px] text-muted-foreground">Auto-detect build/license badges.</p>
                 </div>
-                <Select 
-                  value={value.include_badges || "detected"} 
-                  onValueChange={(v) => v && onChange({ ...value, include_badges: v as ReadmeBadgePolicy })}
-                >
-                  <SelectTrigger className="w-[120px] bg-transparent border-[var(--border)]">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Off</SelectItem>
-                    <SelectItem value="detected">Auto</SelectItem>
-                    <SelectItem value="custom">Custom</SelectItem>
-                  </SelectContent>
-                </Select>
+{(() => {
+                  const badgeLabels: Record<string, string> = { none: "Off", detected: "Auto", custom: "Custom" };
+                  const b = value.include_badges || "detected";
+                  return (
+                    <Select value={b} onValueChange={(v) => v && onChange({ ...value, include_badges: v as ReadmeBadgePolicy })}>
+                      <SelectTrigger className="w-[120px] bg-transparent border-[var(--border)]">
+                        <SelectValue>{badgeLabels[b]}</SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">Off</SelectItem>
+                        <SelectItem value="detected">Auto</SelectItem>
+                        <SelectItem value="custom">Custom</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  );
+                })()}
               </div>
             </div>
           </div>
@@ -378,25 +389,30 @@ export function UmlConfigPanel({
 
                     <div className="space-y-2">
                       <Label className="text-[10px] uppercase font-mono">Type</Label>
-                      <Select 
-                        value={diagram.type} 
-                        onValueChange={(v) => {
-                          if (v) {
-                            const next = [...(value || [])];
-                            next[idx] = { ...diagram, type: v as any };
-                            onChange(next);
-                          }
-                        }}
-                      >
-                        <SelectTrigger className="h-8 text-xs bg-[var(--card)]">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="class">Class Diagram</SelectItem>
-                          <SelectItem value="sequence">Sequence Diagram</SelectItem>
-                          <SelectItem value="architecture">Architecture</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      {(() => {
+                        const typeLabels: Record<string, string> = { class: "Class Diagram", sequence: "Sequence Diagram", architecture: "Architecture" };
+                        return (
+                          <Select 
+                            value={diagram.type} 
+                            onValueChange={(v) => {
+                              if (v) {
+                                const next = [...(value || [])];
+                                next[idx] = { ...diagram, type: v as any };
+                                onChange(next);
+                              }
+                            }}
+                          >
+                            <SelectTrigger className="h-8 text-xs bg-[var(--card)]">
+                              <SelectValue>{typeLabels[diagram.type]}</SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="class">Class Diagram</SelectItem>
+                              <SelectItem value="sequence">Sequence Diagram</SelectItem>
+                              <SelectItem value="architecture">Architecture</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        );
+                      })()}
                     </div>
 
                     <div className="space-y-2">
@@ -455,36 +471,42 @@ export function CommentsConfigPanel({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="space-y-2">
             <Label className="text-xs uppercase tracking-widest text-muted-foreground">Comment Style</Label>
-            <Select 
-              value={value.comment_style || "auto"} 
-              onValueChange={(v) => v && onChange({ ...value, comment_style: v as CommentStyle })}
-            >
-              <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="auto">Auto (Language Default)</SelectItem>
-                <SelectItem value="docstring">Docstrings (JSDoc/PyDoc)</SelectItem>
-                <SelectItem value="inline">Inline Comments</SelectItem>
-                <SelectItem value="block">Block Comments</SelectItem>
-              </SelectContent>
-            </Select>
+{(() => {
+              const styleLabels: Record<string, string> = { auto: "Auto (Language Default)", docstring: "Docstrings (JSDoc/PyDoc)", inline: "Inline Comments", block: "Block Comments" };
+              const cs = value.comment_style || "auto";
+              return (
+                <Select value={cs} onValueChange={(v) => v && onChange({ ...value, comment_style: v as CommentStyle })}>
+                  <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
+                    <SelectValue>{styleLabels[cs]}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="auto">Auto (Language Default)</SelectItem>
+                    <SelectItem value="docstring">Docstrings (JSDoc/PyDoc)</SelectItem>
+                    <SelectItem value="inline">Inline Comments</SelectItem>
+                    <SelectItem value="block">Block Comments</SelectItem>
+                  </SelectContent>
+                </Select>
+              );
+            })()}
           </div>
           <div className="space-y-2">
             <Label className="text-xs uppercase tracking-widest text-muted-foreground">Verbosity</Label>
-            <Select 
-              value={value.verbosity || "standard"} 
-              onValueChange={(v) => v && onChange({ ...value, verbosity: v as CommentVerbosity })}
-            >
-              <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="minimal">Minimal (Essentials Only)</SelectItem>
-                <SelectItem value="standard">Standard</SelectItem>
-                <SelectItem value="detailed">Detailed (Explain Why)</SelectItem>
-              </SelectContent>
-            </Select>
+{(() => {
+              const verbLabels: Record<string, string> = { minimal: "Minimal (Essentials Only)", standard: "Standard", detailed: "Detailed (Explain Why)" };
+              const cv = value.verbosity || "standard";
+              return (
+                <Select value={cv} onValueChange={(v) => v && onChange({ ...value, verbosity: v as CommentVerbosity })}>
+                  <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
+                    <SelectValue>{verbLabels[cv]}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="minimal">Minimal (Essentials Only)</SelectItem>
+                    <SelectItem value="standard">Standard</SelectItem>
+                    <SelectItem value="detailed">Detailed (Explain Why)</SelectItem>
+                  </SelectContent>
+                </Select>
+              );
+            })()}
           </div>
         </div>
 
@@ -521,19 +543,22 @@ export function ChangelogConfigPanel({
       <CardContent className="space-y-6">
         <div className="space-y-2">
           <Label className="text-xs uppercase tracking-widest text-muted-foreground">Format Style</Label>
-          <Select 
-            value={value.format_style || "keepachangelog"} 
-            onValueChange={(v) => v && onChange({ ...value, format_style: v as ChangelogFormat })}
-          >
-            <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)] max-w-sm">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="keepachangelog">Keep a Changelog</SelectItem>
-              <SelectItem value="conventional">Conventional Commits</SelectItem>
-              <SelectItem value="simple">Simple Markdown List</SelectItem>
-            </SelectContent>
-          </Select>
+{(() => {
+          const fmtLabels: Record<string, string> = { keepachangelog: "Keep a Changelog", conventional: "Conventional Commits", simple: "Simple Markdown List" };
+          const fs = value.format_style || "keepachangelog";
+          return (
+            <Select value={fs} onValueChange={(v) => v && onChange({ ...value, format_style: v as ChangelogFormat })}>
+              <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)] max-w-sm">
+                <SelectValue>{fmtLabels[fs]}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="keepachangelog">Keep a Changelog</SelectItem>
+                <SelectItem value="conventional">Conventional Commits</SelectItem>
+                <SelectItem value="simple">Simple Markdown List</SelectItem>
+              </SelectContent>
+            </Select>
+          );
+        })()}
         </div>
         <div className="space-y-2">
           <Label className="text-xs uppercase tracking-widest text-muted-foreground">Current Version Override</Label>
@@ -566,19 +591,22 @@ export function ApiConfigPanel({
       <CardContent className="space-y-6">
         <div className="space-y-2">
           <Label className="text-xs uppercase tracking-widest text-muted-foreground">Output Format</Label>
-          <Select 
-            value={value.output_format || "openapi_yaml"} 
-            onValueChange={(v) => v && onChange({ ...value, output_format: v as ApiOutputFormat })}
-          >
-            <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)] max-w-sm">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="openapi_yaml">OpenAPI (YAML)</SelectItem>
-              <SelectItem value="openapi_json">OpenAPI (JSON)</SelectItem>
-              <SelectItem value="markdown">Markdown Reference</SelectItem>
-            </SelectContent>
-          </Select>
+{(() => {
+          const fmtLabels: Record<string, string> = { openapi_yaml: "OpenAPI (YAML)", openapi_json: "OpenAPI (JSON)", markdown: "Markdown Reference" };
+          const of_ = value.output_format || "openapi_yaml";
+          return (
+            <Select value={of_} onValueChange={(v) => v && onChange({ ...value, output_format: v as ApiOutputFormat })}>
+              <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)] max-w-sm">
+                <SelectValue>{fmtLabels[of_]}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="openapi_yaml">OpenAPI (YAML)</SelectItem>
+                <SelectItem value="openapi_json">OpenAPI (JSON)</SelectItem>
+                <SelectItem value="markdown">Markdown Reference</SelectItem>
+              </SelectContent>
+            </Select>
+          );
+        })()}
         </div>
       </CardContent>
     </Card>

@@ -16,6 +16,7 @@ import {
   AlertCircle,
   RefreshCw
 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
@@ -31,8 +32,30 @@ export default function ProjectOverviewPage() {
 
   if (isLoadingProject) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 animate-spin text-[var(--teal)]" />
+      <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div className="grid gap-6 md:grid-cols-3">
+          {[1, 2, 3].map(i => (
+            <Card key={i} className="border-[var(--border)] bg-[var(--card)]">
+              <CardHeader className="pb-2">
+                <Skeleton className="h-5 w-32" />
+                <Skeleton className="h-4 w-40 mt-1.5" />
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <Skeleton className="h-10 w-16" />
+                  <Skeleton className="h-4 w-28" />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-8 w-32" />
+            <Skeleton className="h-4 w-16" />
+          </div>
+          <Skeleton className="h-[200px] w-full rounded-xl" />
+        </div>
       </div>
     );
   }
@@ -62,7 +85,10 @@ export default function ProjectOverviewPage() {
           </CardHeader>
           <CardContent>
             {isLoadingRepos ? (
-              <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+              <div className="space-y-4">
+                <Skeleton className="h-10 w-16" />
+                <Skeleton className="h-4 w-28" />
+              </div>
             ) : (
               <div className="space-y-4">
                 <div className="flex items-end gap-2">
@@ -126,7 +152,10 @@ export default function ProjectOverviewPage() {
           </CardHeader>
           <CardContent>
             {isLoadingMembers ? (
-              <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+              <div className="space-y-4">
+                <Skeleton className="h-10 w-16" />
+                <Skeleton className="h-4 w-28" />
+              </div>
             ) : (
               <div className="space-y-4">
                 <div className="text-4xl font-serif text-foreground leading-none">
@@ -169,14 +198,14 @@ export default function ProjectOverviewPage() {
               </thead>
               <tbody className="divide-y divide-[var(--border)]/50">
                 {isLoadingRepos ? (
-                  <tr>
-                    <td colSpan={4} className="px-6 py-12 text-center">
-                      <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                        <Loader2 className="w-5 h-5 animate-spin" />
-                        <span>Loading repositories...</span>
-                      </div>
-                    </td>
-                  </tr>
+                  [1, 2, 3].map(i => (
+                    <tr key={i} className="border-b border-[var(--border)]/50">
+                      <td className="px-6 py-4"><Skeleton className="h-10 w-48" /></td>
+                      <td className="px-6 py-4"><Skeleton className="h-6 w-20 rounded-full" /></td>
+                      <td className="px-6 py-4"><Skeleton className="h-4 w-24" /></td>
+                      <td className="px-6 py-4 text-right"><Skeleton className="h-8 w-24 ml-auto" /></td>
+                    </tr>
+                  ))
                 ) : repositories && repositories.length > 0 ? (
                   repositories.map((repo) => (
                     <tr key={repo.id} className="group hover:bg-[var(--muted)]/10 transition-colors">
