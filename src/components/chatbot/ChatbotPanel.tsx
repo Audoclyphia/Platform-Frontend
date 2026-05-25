@@ -61,6 +61,7 @@ export function ChatbotPanel({ projectId, onClose }: ChatbotPanelProps) {
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamError, setStreamError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const lastSessionIdRef = useRef<string | null>(null);
 
   // ── Chat input ─────────────────────────────
   const [input, setInput] = useState("");
@@ -71,10 +72,17 @@ export function ChatbotPanel({ projectId, onClose }: ChatbotPanelProps) {
 
   // Sync history into local messages when session changes or history loads
   useEffect(() => {
-    setLocalMessages(history || []);
-    setStreamingText("");
-    setStreamError(null);
-  }, [history, activeSessionId]);
+    const nextHistory = history || [];
+    const sessionChanged = activeSessionId !== lastSessionIdRef.current;
+    if (sessionChanged) {
+      lastSessionIdRef.current = activeSessionId;
+    }
+    if (sessionChanged || localMessages.length === 0) {
+      setLocalMessages(nextHistory);
+      setStreamingText("");
+      setStreamError(null);
+    }
+  }, [history, activeSessionId, localMessages.length]);
 
   // ── Handlers ──────────────────────────────
 
@@ -149,10 +157,13 @@ export function ChatbotPanel({ projectId, onClose }: ChatbotPanelProps) {
         setIsStreaming(false);
         setStreamingText("");
         // Commit assistant message
-        setLocalMessages((prev) => [
-          ...prev,
-          { role: "assistant", content: assembledText },
-        ]);
+        setLocalMessages((prev) => {
+          const next = [...prev, { role: "assistant", content: assembledText }];
+          if (sid) {
+            queryClient.setQueryData(chatbotKeys.history(sid), next);
+          }
+          return next;
+        });
         // Update session if we got a new one
         if (sid && !activeSessionId) {
           setActiveSessionId(sid);
@@ -161,12 +172,6 @@ export function ChatbotPanel({ projectId, onClose }: ChatbotPanelProps) {
         queryClient.invalidateQueries({
           queryKey: chatbotKeys.sessionsByProject(projectId, selectedRepoId === "all" ? null : selectedRepoId),
         });
-        // Invalidate history only for newly created sessions
-        if (sid && sid !== activeSessionId) {
-          queryClient.invalidateQueries({
-            queryKey: chatbotKeys.history(sid),
-          });
-        }
       },
       onError: (err) => {
         setIsStreaming(false);
@@ -387,6 +392,7 @@ export function ChatbotPanel({ projectId, onClose }: ChatbotPanelProps) {
               isStreaming={isStreaming}
               isLoadingHistory={isLoadingHistory && !!activeSessionId}
               error={streamError}
+              thinkMode={thinkMode}
             />
 
             {/* Input */}

@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { cn } from "@/lib/utils";
 import { Bot, User, Loader2, AlertCircle, Sparkles } from "lucide-react";
 import type { ChatMessage } from "@/types";
@@ -11,6 +15,7 @@ interface ChatMessagesProps {
   isStreaming: boolean;
   isLoadingHistory: boolean;
   error: string | null;
+  thinkMode: boolean;
 }
 
 export function ChatMessages({
@@ -19,6 +24,7 @@ export function ChatMessages({
   isStreaming,
   isLoadingHistory,
   error,
+  thinkMode,
 }: ChatMessagesProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -117,14 +123,40 @@ export function ChatMessages({
               )}
             >
               {streamingText ? (
-                <span>
-                  {streamingText}
+                <div className="chat-markdown">
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
+                    components={{
+                      code: ({ className, children }) => {
+                        const match = /language-(\w+)/.exec(className || "");
+                        const language = match ? match[1] : "";
+                        const value = String(children).replace(/\n$/, "");
+
+                        if (!language) {
+                          return <code className={className}>{children}</code>;
+                        }
+
+                        return (
+                          <SyntaxHighlighter
+                            style={vscDarkPlus}
+                            language={language}
+                            PreTag="div"
+                            customStyle={{ margin: 0, background: "transparent" }}
+                          >
+                            {value}
+                          </SyntaxHighlighter>
+                        );
+                      },
+                    }}
+                  >
+                    {streamingText}
+                  </ReactMarkdown>
                   <span className="inline-block w-1 h-3.5 bg-[var(--teal)] ml-0.5 align-middle animate-pulse rounded-sm" />
-                </span>
+                </div>
               ) : (
                 <span className="flex items-center gap-1.5 text-muted-foreground">
                   <Loader2 size={12} className="animate-spin" />
-                  Thinking…
+                  {thinkMode ? "Thinking…" : "Generating…"}
                 </span>
               )}
             </div>
@@ -161,7 +193,49 @@ function MessageBubble({ message }: { message: ChatMessage }) {
                 ].join(" ")
           )}
         >
-          {message.content}
+          {isUser ? (
+            message.content
+          ) : (
+            <div className="chat-markdown">
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  a: ({ children, ...props }) => (
+                    <a
+                      {...props}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[var(--teal)] underline underline-offset-2"
+                    >
+                      {children}
+                    </a>
+                  ),
+                  code: ({ className, children }) => {
+                    const match = /language-(\w+)/.exec(className || "");
+                    const language = match ? match[1] : "";
+                    const value = String(children).replace(/\n$/, "");
+
+                    if (!language) {
+                      return <code className={className}>{children}</code>;
+                    }
+
+                    return (
+                      <SyntaxHighlighter
+                        style={vscDarkPlus}
+                        language={language}
+                        PreTag="div"
+                        customStyle={{ margin: 0, background: "transparent" }}
+                      >
+                        {value}
+                      </SyntaxHighlighter>
+                    );
+                  },
+                }}
+              >
+                {message.content}
+              </ReactMarkdown>
+            </div>
+          )}
         </div>
         {message.timestamp && (
           <p
