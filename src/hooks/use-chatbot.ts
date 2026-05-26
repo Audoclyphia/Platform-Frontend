@@ -68,7 +68,7 @@ export function useChatSessions(projectId: string, repoId: string | null) {
     queryFn: async () => {
       let url = `/sessions/project/${projectId}`;
       if (repoId) {
-        url += `?repo_id=${repoId}`;
+        url += `?repo_id=${encodeURIComponent(repoId)}`;
       }
       const data = await chatbotFetch<ChatSession[] | { sessions?: ChatSession[] }>(url);
       // Backend may return array or { sessions: [] }
