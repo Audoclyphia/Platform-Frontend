@@ -184,8 +184,9 @@ export async function sendChatMessage({
     const decoder = new TextDecoder();
     let buffer = "";
     let sessionId: string | null = null;
+    let streamDone = false;
 
-    while (true) {
+    while (!streamDone) {
       const { done, value } = await reader.read();
       if (done) break;
 
@@ -206,11 +207,20 @@ export async function sendChatMessage({
             onError(new Error(chunk.error ?? "Stream error"));
             return;
           } else if (chunk.type === "done") {
+            streamDone = true;
             break;
           }
         } catch {
           // Non-JSON line — skip
         }
+      }
+    }
+
+    if (streamDone) {
+      try {
+        await reader.cancel();
+      } catch {
+        // ignore
       }
     }
 
