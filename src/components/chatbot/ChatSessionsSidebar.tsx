@@ -94,8 +94,13 @@ export function ChatSessionsSidebar({
                     id={`chat-session-${session.session_id}`}
                     onClick={() => onSelectSession(session.session_id)}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ")
+                      if (e.key === "Enter") {
                         onSelectSession(session.session_id);
+                      }
+                      if (e.key === " ") {
+                        e.preventDefault();
+                        onSelectSession(session.session_id);
+                      }
                     }}
                     className={cn(
                       "group flex items-center gap-2 w-full px-2.5 py-2 rounded-lg cursor-pointer",
