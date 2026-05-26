@@ -12,9 +12,9 @@ import { auth } from "@/lib/auth";
 
 async function handler(
   req: NextRequest,
-  context: { params: Promise<{ path: string[] }> }
+  context: { params: { path: string[] } }
 ) {
-  const { path } = await context.params;
+  const { path } = context.params;
   const pathStr = path.join("/");
 
   const session = await auth();
