@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────
 //  API Client — typed fetch wrapper
-//  • Client-side:  calls /api/* (Next.js proxy)
+//  • Client-side:  calls /api/proxy/* (Next.js proxy)
 //  • Server-side:  calls BACKEND_URL directly
 // ─────────────────────────────────────────────
 
