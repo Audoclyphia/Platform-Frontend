@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useParams } from "next/navigation";
+import { ChatbotButton } from "@/components/chatbot";
 
 export default function ProjectLayout({ children }: { children: React.ReactNode }) {
   const params = useParams();
@@ -83,6 +84,8 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
               {project.description || "No description provided."}
             </p>
           </div>
+          {/* Chatbot trigger */}
+          <ChatbotButton projectId={projectId} />
         </div>
       </div>
 
