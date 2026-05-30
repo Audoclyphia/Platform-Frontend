@@ -136,7 +136,6 @@ export function ChatbotPanel({ projectId, onClose }: ChatbotPanelProps) {
     setIsStreaming(true);
 
     let assembledText = "";
-    let newSessionId: string | null = null;
 
     await sendChatMessage({
       request: {
@@ -153,8 +152,8 @@ export function ChatbotPanel({ projectId, onClose }: ChatbotPanelProps) {
         setStreamingText(assembledText);
       },
       onDone: (sid) => {
-        newSessionId = sid;
         setIsStreaming(false);
+        setStreamingText("");
         setStreamingText("");
         // Commit assistant message
         setLocalMessages((prev) => {
