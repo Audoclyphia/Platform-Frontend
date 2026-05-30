@@ -141,10 +141,8 @@ export interface SendMessageOptions {
 /**
  * sendChatMessage
  *
- * Fires a POST /chat/stream request and reads the NDJSON stream
- * chunk-by-chunk, calling the supplied callbacks.
- *
- * Returns a cleanup function (aborts the stream).
+ * Fires a POST /chat/stream request and reads the NDJSON stream chunk-by-chunk,
+ * calling the supplied callbacks.
  */
 export async function sendChatMessage({
   request,
