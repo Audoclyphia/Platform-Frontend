@@ -9,7 +9,7 @@ import { DecryptText } from "@/components/effects/DecryptText";
 import { GridBackground } from "@/components/effects/AuroraBackground";
 import { CountUp } from "@/components/effects/CountUp";
 import { Github } from "@/components/ui/social-icons";
-import { ArrowRight, Zap } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 // Mock terminal code for hero visual
 const DEMO_CODE = `# Audoclyphia detected 3 repos in "acme-org"
@@ -58,8 +58,7 @@ export function HeroSection() {
         {/* Badge */}
         <RevealText delay={0.1}>
           <GlowBadge variant="teal">
-            <Zap size={11} />
-            AI-Powered · Multi-Agent · Cross-Repository
+            Documentation Automation · Cross-Repository
           </GlowBadge>
         </RevealText>
 
@@ -82,7 +81,7 @@ export function HeroSection() {
         {/* Subheadline */}
         <RevealText delay={0.35}>
           <p className="font-sans text-lg sm:text-xl text-muted-foreground max-w-2xl leading-relaxed">
-            Connect your GitHub repositories. Audoclyphia's multi-agent AI
+            Connect your GitHub repositories. Audoclyphia
             ingests your codebase, builds a cross-repository knowledge graph,
             and generates{" "}
             <span className="text-[var(--teal)] font-medium">READMEs</span>,{" "}

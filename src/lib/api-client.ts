@@ -91,6 +91,14 @@ export async function apiFetch<T>(
     } catch {
       data = { detail: response.statusText };
     }
+    
+    // Automatically sign out if 401 Unauthorized and running on the client
+    if (response.status === 401 && !isServer) {
+      import("next-auth/react").then(({ signOut }) => {
+        signOut({ callbackUrl: "/login" });
+      });
+    }
+    
     throw new ApiError(response.status, data);
   }
 

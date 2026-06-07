@@ -37,8 +37,18 @@ export const authOptions: NextAuthConfig = {
           });
 
           if (!res.ok) return null;
-          const user = await res.json();
-          return user; // Should contain id, name, email, accessToken
+          const json = await res.json();
+          if (json && json.success && json.data && json.data.user) {
+            return {
+              id: json.data.user.id || json.data.user._id,
+              name: json.data.user.displayName,
+              email: json.data.user.email,
+              displayName: json.data.user.displayName,
+              avatarUrl: json.data.user.avatarUrl,
+              accessToken: json.data.tokens?.accessToken,
+            };
+          }
+          return null;
         } catch (error) {
           console.error("[auth] authorize error:", error);
           // Fallback for local testing if needed
