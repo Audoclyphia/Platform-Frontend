@@ -113,7 +113,7 @@ export function ChatbotPanel({ projectId, onClose }: ChatbotPanelProps) {
     if (streamingText) {
       setLocalMessages((prev) => [
         ...prev,
-        { role: "assistant", content: streamingText },
+        { role: "assistant" as const, content: streamingText },
       ]);
     }
     setStreamingText("");
@@ -157,7 +157,7 @@ export function ChatbotPanel({ projectId, onClose }: ChatbotPanelProps) {
         setStreamingText("");
         // Commit assistant message
         setLocalMessages((prev) => {
-          const next = [...prev, { role: "assistant", content: assembledText }];
+          const next: ChatMessage[] = [...prev, { role: "assistant", content: assembledText }];
           if (sid) {
             queryClient.setQueryData(chatbotKeys.history(sid), next);
           }

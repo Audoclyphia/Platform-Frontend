@@ -106,13 +106,18 @@ export type DocType =
 
 export interface GeneratedDocument {
   id: string;
-  repoId: string;
-  projectId: string;
+  repositoryId: string;           // FK → repositories.id
   docType: DocType;
-  format: string; // "markdown" | "yaml" | "svg" etc.
-  content: string;
+  outputFormat: string;           // "markdown" | "yaml" | "mermaid" | "svg" etc.
+  filePath: string ;
   commitSha: string | null;
+  contentHash: string | null;
+  storageUrl: string | null;
+  generationStartedAt: string | null;
+  generationCompletedAt: string | null;
   generatedAt: string;
+  metadata: Record<string, unknown> | null;
+  content: string | null;
 }
 
 export interface DocumentationConfig {
