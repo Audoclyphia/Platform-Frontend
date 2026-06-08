@@ -411,10 +411,10 @@
    KEYFRAMES
    ═══════════════════════════════════════════════════ */
 @keyframes aurora-shift {
-  0%, 100% { transform: translate(0%, 0%) rotate(0deg) scale(1); }
-  25%       { transform: translate(3%, -3%) rotate(1deg) scale(1.02); }
-  50%       { transform: translate(-2%, 2%) rotate(-1deg) scale(0.98); }
-  75%       { transform: translate(-1%, -1%) rotate(0.5deg) scale(1.01); }
+  0%, 100% { transform: translate3d(0%, 0%, 0) rotate(0deg) scale(1); }
+  25%       { transform: translate3d(3%, -3%, 0) rotate(1deg) scale(1.02); }
+  50%       { transform: translate3d(-2%, 2%, 0) rotate(-1deg) scale(0.98); }
+  75%       { transform: translate3d(-1%, -1%, 0) rotate(0.5deg) scale(1.01); }
 }
 
 @keyframes shimmer-sweep {

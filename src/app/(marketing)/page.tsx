@@ -29,6 +29,7 @@ export default function LandingPage() {
               "Knowledge Graph · Multi-Agent AI · Real-Time Sync · Cross-Repo Analysis · GitHub Integration ·",
             ]}
             velocity={60}
+            numCopies={2}
             className="font-mono text-xs text-[var(--teal)] uppercase tracking-widest"
           />
         </div>
@@ -43,6 +44,7 @@ export default function LandingPage() {
               "Trusted by 10,000+ developers · 99.9% uptime · SOC2 Compliant · Real-time sync ·",
             ]}
             velocity={-50}
+            numCopies={2}
             className="font-mono text-xs text-[var(--ember)] uppercase tracking-widest"
           />
         </div>

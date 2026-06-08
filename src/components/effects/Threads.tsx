@@ -143,6 +143,32 @@ export function Threads({
 
     const renderer = new Renderer({ alpha: true });
     const gl = renderer.gl;
+
+    // Detect if WebGL is falling back to CPU software rendering (SwiftShader, Software, Basic Render, etc.)
+    const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
+    if (debugInfo) {
+      const unmaskedRenderer = (gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || "") as string;
+      if (
+        unmaskedRenderer.includes("SwiftShader") ||
+        unmaskedRenderer.includes("Software") ||
+        unmaskedRenderer.includes("Basic Render")
+      ) {
+        // Terminate WebGL immediately to prevent CPU choke
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+        
+        // Inject a lightweight CSS fallback (subtle gradient lines)
+        const fallback = document.createElement("div");
+        fallback.className = "absolute inset-0 bg-gradient-to-r from-transparent via-zinc-800/10 to-transparent pointer-events-none";
+        container.appendChild(fallback);
+        
+        return () => {
+          if (container.contains(fallback)) {
+            container.removeChild(fallback);
+          }
+        };
+      }
+    }
+
     gl.clearColor(0, 0, 0, 0);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);

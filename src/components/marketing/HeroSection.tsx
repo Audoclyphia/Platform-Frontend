@@ -108,7 +108,7 @@ export function HeroSection() {
             </Link>
 
             <Link
-              href="https://github.com" target="_blank" rel="noopener noreferrer"
+              href="https://github.com/Audoclyphia" target="_blank" rel="noopener noreferrer"
               className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-12 px-8 border-[var(--border)] text-foreground hover:border-[var(--teal)]/50 hover:bg-[var(--teal)]/5 transition-all duration-200 font-sans font-medium text-base")}
             >
                 <Github size={16} className="mr-2" />
