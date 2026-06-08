@@ -88,7 +88,7 @@ export default function SignupPage() {
     setIsLoading(true);
     try {
       // First call our backend to create the account
-      const res = await fetch("/api/auth/signup", {
+      const res = await fetch("/api/proxy/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
