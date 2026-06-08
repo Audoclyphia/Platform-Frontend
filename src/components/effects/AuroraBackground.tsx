@@ -34,9 +34,7 @@ export function AuroraBackground({
             background: `radial-gradient(circle, ${colors[0]} 0%, transparent 70%)`,
             top: "-20%",
             left: "-10%",
-            animation: `aurora-shift ${18 / speed}s ease-in-out infinite`,
-            animationDelay: "0s",
-            filter: "blur(80px)",
+            willChange: "transform",
           }}
         />
         {/* Orb 2 — ember, bottom-right */}
@@ -46,9 +44,7 @@ export function AuroraBackground({
             background: `radial-gradient(circle, ${colors[1]} 0%, transparent 70%)`,
             bottom: "-10%",
             right: "-5%",
-            animation: `aurora-shift ${22 / speed}s ease-in-out infinite reverse`,
-            animationDelay: "-6s",
-            filter: "blur(90px)",
+            willChange: "transform",
           }}
         />
         {/* Orb 3 — purple hint, center-right */}
@@ -58,22 +54,11 @@ export function AuroraBackground({
             background: `radial-gradient(circle, ${colors[2]} 0%, transparent 70%)`,
             top: "30%",
             right: "-10%",
-            animation: `aurora-shift ${14 / speed}s ease-in-out infinite`,
-            animationDelay: "-9s",
-            filter: "blur(70px)",
+            willChange: "transform",
           }}
         />
         
-        {/* Noise overlay for texture */}
-        <div
-          className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage:
-              "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E\")",
-            backgroundRepeat: "repeat",
-            backgroundSize: "128px 128px",
-          }}
-        />
+
       </div>
 
       {children}
