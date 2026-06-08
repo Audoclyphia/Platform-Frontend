@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useRouter } from "next/navigation";
 import { StepProgressBar } from "@/components/onboarding/StepIndicator";
 import { ConnectGitHubStep } from "@/components/onboarding/ConnectGitHubStep";
@@ -79,7 +79,9 @@ export default function OnboardingPage() {
       <main className="flex-1 flex flex-col items-center justify-center p-6 md:p-12">
         <div className={currentStep === 4 ? "w-full max-w-6xl" : "w-full max-w-2xl"}>
           {currentStep === 1 && (
-            <ConnectGitHubStep onInstallationFound={handleInstallationFound} />
+            <Suspense fallback={<div className="p-12 text-center text-muted-foreground">Loading connection step...</div>}>
+              <ConnectGitHubStep onInstallationFound={handleInstallationFound} />
+            </Suspense>
           )}
 
           {currentStep === 2 && installation && (

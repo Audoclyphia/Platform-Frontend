@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { FullScreenLoader } from "@/components/ui/full-screen-loader";
 import { apiFetch } from "@/lib/api-client";
 import { toast } from "sonner";
 
-export default function GitHubCallbackPage() {
+function GitHubCallbackContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [status, setStatus] = useState<"processing" | "success" | "error">("processing");
@@ -76,5 +76,13 @@ export default function GitHubCallbackPage() {
       message="Connecting to GitHub..." 
       description="We are linking your repositories. This will only take a moment." 
     />
+  );
+}
+
+export default function GitHubCallbackPage() {
+  return (
+    <Suspense fallback={<FullScreenLoader message="Loading..." />}>
+      <GitHubCallbackContent />
+    </Suspense>
   );
 }
