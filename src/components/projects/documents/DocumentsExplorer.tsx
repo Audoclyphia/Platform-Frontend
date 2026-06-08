@@ -54,9 +54,8 @@ function DocTreeItem({
   isSelected: boolean;
   onClick: () => void;
 }) {
-  let fileName = doc.filePath.split("/").slice(-1)[0];
-  fileName.split(".").pop();
-  const meta = getDocMeta(doc.docType);
+  const fileName = doc.filePath.split("/").slice(-1)[0];
+  const name = fileName.split(".").slice(0, -1)[0];
   return (
     <button
       onClick={onClick}
@@ -68,7 +67,7 @@ function DocTreeItem({
       )}
     >
       <FileText size={12} className="flex-shrink-0 opacity-60" />
-      <span className="truncate flex-1">{fileName}</span>
+      <span className="truncate flex-1">{name}</span>
       <FormatBadge format={doc.outputFormat} />
     </button>
   );

@@ -2,17 +2,31 @@
 
 import { useProjects } from "@/hooks/use-projects";
 import { useGitHubInstallations } from "@/hooks/use-github";
-import { Plus, ArrowRight } from "lucide-react";
+import { Plus, ArrowRight, X } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { ProjectCard } from "@/components/projects/ProjectCard";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function ProjectsPage() {
   const router = useRouter();
   const { data: projects, isLoading: isLoadingProjects, error } = useProjects();
   const { data: installations, isLoading: isLoadingInstallations } = useGitHubInstallations();
+  const [showBanner, setShowBanner] = useState(false);
+
+  // Load banner visibility state from localStorage on mount
+  useEffect(() => {
+    const isDismissed = sessionStorage.getItem("dismissed-repo-config-banner");
+    if (!isDismissed) {
+      setShowBanner(true);
+    }
+  }, []);
+
+  const handleDismissBanner = () => {
+    sessionStorage.setItem("dismissed-repo-config-banner", "true");
+    setShowBanner(false);
+  };
 
   // Redirect to onboarding if no installations found (Phase 1 logic)
   useEffect(() => {
@@ -67,6 +81,28 @@ export default function ProjectsPage() {
   return (
     <div className="flex flex-col gap-8 animate-in fade-in duration-500">
       {/* Page header */}
+      {showBanner && (
+        <div className="relative mb-6 rounded-lg border border-amber-500/20 bg-amber-500/10 p-4 pr-10 text-amber-600 dark:text-amber-500">
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-amber-500"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            </div>
+            <div className="flex flex-col gap-1">
+              <h3 className="font-semibold text-amber-700 dark:text-amber-400">Important: Repository Configuration</h3>
+              <p className="text-sm text-amber-600/90 dark:text-amber-500/90">
+                To ensure our services only process the correct files, please make sure to add a <code className="font-mono font-bold bg-amber-500/20 px-1 py-0.5 rounded">.audocignore</code> or <code className="font-mono font-bold bg-amber-500/20 px-1 py-0.5 rounded">.audoclyphiaignore</code> file to the root of your repositories. List any files or directories you want our services to ignore.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={handleDismissBanner}
+            className="absolute top-4 right-4 text-amber-600/70 hover:text-amber-600 dark:text-amber-500/70 dark:hover:text-amber-500 transition-colors"
+            aria-label="Close alert"
+          >
+            <X size={18} />
+          </button>
+        </div>
+      )}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="font-serif text-4xl text-foreground">Projects</h1>

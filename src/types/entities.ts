@@ -51,6 +51,7 @@ export interface CreateProjectBody {
   publicUrlSlug?: string;
   /** GitHub repo IDs (githubRepoId integers) to link at creation time */
   repositoryIds?: number[];
+  mainRepositoryId?: number;
 }
 
 export interface UpdateProjectBody {
@@ -79,6 +80,7 @@ export interface Repository {
   lastSyncedAt: string | null;
   installationId: number;
   isSupported: boolean;
+  isMain: boolean;
 }
 
 export interface AvailableRepo {

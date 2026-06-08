@@ -86,7 +86,14 @@ export default function ProjectRepositoriesPage() {
                           <Github className="w-5 h-5 text-slate-300" />
                         </div>
                         <div>
-                          <h3 className="font-medium text-slate-200">{repo.fullName}</h3>
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-medium text-slate-200">{repo.fullName}</h3>
+                            {repo.isMain && (
+                              <span className="text-[10px] font-mono font-bold text-[var(--teal)] bg-[var(--teal)]/10 px-2 py-0.5 rounded-full border border-[var(--teal)]/20 whitespace-nowrap">
+                                MAIN
+                              </span>
+                            )}
+                          </div>
                           <div className="flex items-center gap-4 mt-1 text-xs text-slate-400">
                             <span className="flex items-center gap-1">
                               <GitBranch className="w-3 h-3" />

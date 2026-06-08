@@ -6,6 +6,7 @@ import { StepProgressBar } from "@/components/onboarding/StepIndicator";
 import { ConnectGitHubStep } from "@/components/onboarding/ConnectGitHubStep";
 import { ReviewReposStep } from "@/components/onboarding/ReviewReposStep";
 import { ProjectCreateForm } from "@/components/projects/ProjectCreateForm";
+import { SelectMainRepoStep } from "@/components/onboarding/SelectMainRepoStep";
 import { ConfigureStep } from "@/components/onboarding/ConfigureStep";
 import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
 import type { GitHubInstallation, Project, CreateProjectBody } from "@/types";
@@ -14,7 +15,7 @@ import { useSession } from "next-auth/react";
 import { UserAccountDropdown } from "@/components/dashboard/UserAccountDropdown";
 import { useUIStore } from "@/stores/ui-store";
 
-type Step = 1 | 2 | 3 | 4;
+type Step = 1 | 2 | 3 | 4 | 5;
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -36,7 +37,22 @@ export default function OnboardingPage() {
 
   const handleProjectCollected = (data: CreateProjectBody) => {
     setPendingProjectData(data);
-    setCurrentStep(4);
+    
+    // Auto-skip logic
+    if (data.repositoryIds && data.repositoryIds.length === 1) {
+      setPendingProjectData({ ...data, mainRepositoryId: data.repositoryIds[0] });
+      setCurrentStep(5);
+    } else if (data.repositoryIds && data.repositoryIds.length > 1) {
+      setCurrentStep(4);
+    } else {
+      // No repos selected, skip to config
+      setCurrentStep(5);
+    }
+  };
+
+  const handleMainRepoSelected = (mainRepoId: number) => {
+    setPendingProjectData((prev) => prev ? { ...prev, mainRepositoryId: mainRepoId } : prev);
+    setCurrentStep(5);
   };
 
   const handleConfigComplete = (project: Project) => {
@@ -60,7 +76,7 @@ export default function OnboardingPage() {
         {/* Center: Progress Indicator - Hidden on extra small screens */}
         <div className="flex justify-center px-4">
           <div className="sm:hidden text-[10px] font-mono font-bold text-[var(--teal)] bg-[var(--teal)]/10 px-2 py-0.5 rounded-full border border-[var(--teal)]/20">
-            STEP {currentStep}/4
+            STEP {currentStep}/5
           </div>
           <div className="hidden sm:block">
             <StepProgressBar currentStep={currentStep} />
@@ -104,11 +120,26 @@ export default function OnboardingPage() {
           )}
 
           {currentStep === 4 && pendingProjectData && (
+            <SelectMainRepoStep
+              pendingProjectData={pendingProjectData}
+              installationId={installation?.installationId.toString()}
+              onProceed={handleMainRepoSelected}
+              onBack={() => setCurrentStep(3)}
+            />
+          )}
+
+          {currentStep === 5 && pendingProjectData && (
             <ConfigureStep
               pendingProjectData={pendingProjectData}
               installationId={installation?.installationId.toString()}
               onComplete={handleConfigComplete}
-              onBack={() => setCurrentStep(3)}
+              onBack={() => {
+                if (pendingProjectData.repositoryIds && pendingProjectData.repositoryIds.length > 1) {
+                  setCurrentStep(4);
+                } else {
+                  setCurrentStep(3);
+                }
+              }}
             />
           )}
         </div>

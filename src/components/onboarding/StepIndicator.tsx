@@ -12,11 +12,12 @@ const STEPS: Step[] = [
   { number: 1, label: "Connect GitHub" },
   { number: 2, label: "Review Repos" },
   { number: 3, label: "Create Project" },
-  { number: 4, label: "Configure" },
+  { number: 4, label: "Main Repo" },
+  { number: 5, label: "Configure" },
 ];
 
 interface StepIndicatorProps {
-  currentStep: 1 | 2 | 3 | 4;
+  currentStep: 1 | 2 | 3 | 4 | 5;
 }
 
 export function StepIndicator({ currentStep }: StepIndicatorProps) {

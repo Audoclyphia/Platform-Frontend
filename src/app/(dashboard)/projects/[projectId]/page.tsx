@@ -211,9 +211,16 @@ export default function ProjectOverviewPage() {
                     <tr key={repo.id} className="group hover:bg-[var(--muted)]/10 transition-colors">
                       <td className="px-6 py-4">
                         <div className="flex flex-col">
-                          <span className="font-medium text-foreground group-hover:text-[var(--teal)] transition-colors">
-                            {repo.fullName}
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium text-foreground group-hover:text-[var(--teal)] transition-colors">
+                              {repo.fullName}
+                            </span>
+                            {repo.isMain && (
+                              <span className="text-[9px] font-mono font-bold text-[var(--teal)] bg-[var(--teal)]/10 px-1.5 py-0.5 rounded border border-[var(--teal)]/20 whitespace-nowrap">
+                                MAIN
+                              </span>
+                            )}
+                          </div>
                           <span className="text-[10px] text-muted-foreground font-mono">
                             branch: {repo.defaultBranch}
                           </span>
