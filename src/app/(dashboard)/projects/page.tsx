@@ -7,13 +7,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 
 export default function ProjectsPage() {
-  const router = useRouter();
   const { data: projects, isLoading: isLoadingProjects, error } = useProjects();
   const { data: installations, isLoading: isLoadingInstallations } = useGitHubInstallations();
   const [showBanner, setShowBanner] = useState(false);
+  const hasInstallations = (installations?.length ?? 0) > 0;
 
   // Load banner visibility state from localStorage on mount
   useEffect(() => {
@@ -28,12 +27,7 @@ export default function ProjectsPage() {
     setShowBanner(false);
   };
 
-  // Redirect to onboarding if no installations found (Phase 1 logic)
-  useEffect(() => {
-    if (!isLoadingInstallations && installations && installations.length === 0) {
-      router.push("/onboarding");
-    }
-  }, [installations, isLoadingInstallations, router]);
+  // Removed the Phase 1 redirect logic: users without installations can still see the dashboard
 
   if (isLoadingProjects || isLoadingInstallations) {
     return (
@@ -71,10 +65,7 @@ export default function ProjectsPage() {
     );
   }
 
-  // Handle zero installations (redirecting, but show placeholder just in case)
-  if (installations?.length === 0) {
-    return null;
-  }
+  // No early return for zero installations anymore
 
   const hasProjects = projects && projects.length > 0;
 
@@ -110,7 +101,7 @@ export default function ProjectsPage() {
             Manage your documentation ecosystems and linked repositories.
           </p>
         </div>
-        {hasProjects && (
+        {hasProjects && hasInstallations && (
           <Link
             href="/projects/new"
             className="flex items-center gap-2 px-4 py-2 bg-[var(--teal)] hover:bg-[var(--teal)]/90 text-[var(--primary-foreground)] rounded-lg transition-all text-sm font-medium shadow-[0_0_20px_rgba(10,190,180,0.15)]"
@@ -128,17 +119,34 @@ export default function ProjectsPage() {
           </div>
           <div className="space-y-2 max-w-sm">
             <h3 className="font-serif text-2xl text-foreground">No projects yet</h3>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              You have GitHub installations connected, but haven&apos;t created a project to start documenting them.
-            </p>
+            {hasInstallations ? (
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                You have GitHub connected. Create your first project to start documenting.
+              </p>
+            ) : (
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                You haven&apos;t been assigned to any projects yet, or you can install the GitHub App to create one.
+              </p>
+            )}
           </div>
-          <Link
-            href="/projects/new"
-            className="flex items-center gap-2 px-8 py-3 bg-[var(--teal)] hover:bg-[var(--teal)]/90 text-[var(--primary-foreground)] rounded-xl transition-all font-medium shadow-[0_10px_30px_rgba(10,190,180,0.2)]"
-          >
-            Create your first project
-            <ArrowRight size={18} />
-          </Link>
+          {hasInstallations && (
+            <Link
+              href="/projects/new"
+              className="flex items-center gap-2 px-8 py-3 bg-[var(--teal)] hover:bg-[var(--teal)]/90 text-[var(--primary-foreground)] rounded-xl transition-all font-medium shadow-[0_10px_30px_rgba(10,190,180,0.2)]"
+            >
+              Create your first project
+              <ArrowRight size={18} />
+            </Link>
+          )}
+          {!hasInstallations && (
+            <Link
+              href="/onboarding"
+              className="flex items-center gap-2 px-8 py-3 border border-[var(--teal)]/40 hover:bg-[var(--teal)]/5 text-[var(--teal)] rounded-xl transition-all font-medium"
+            >
+              Install GitHub App
+              <ArrowRight size={18} />
+            </Link>
+          )}
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -146,16 +154,18 @@ export default function ProjectsPage() {
             <ProjectCard key={proj.id} project={proj} />
           ))}
 
-          {/* Create new project card (mini version) */}
-          <Link
-            href="/projects/new"
-            className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[var(--border)] p-6 text-muted-foreground hover:text-[var(--teal)] hover:border-[var(--teal)]/40 hover:bg-[var(--teal)]/5 transition-all duration-300 min-h-[220px]"
-          >
-            <div className="p-3 rounded-full bg-[var(--border)]/30 group-hover:bg-[var(--teal)]/10 transition-colors">
-              <Plus size={24} />
-            </div>
-            <span className="font-sans text-sm font-medium">Add another project</span>
-          </Link>
+          {/* Create new project card — only visible if GitHub App is installed */}
+          {hasInstallations && (
+            <Link
+              href="/projects/new"
+              className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[var(--border)] p-6 text-muted-foreground hover:text-[var(--teal)] hover:border-[var(--teal)]/40 hover:bg-[var(--teal)]/5 transition-all duration-300 min-h-[220px]"
+            >
+              <div className="p-3 rounded-full bg-[var(--border)]/30 group-hover:bg-[var(--teal)]/10 transition-colors">
+                <Plus size={24} />
+              </div>
+              <span className="font-sans text-sm font-medium">Add another project</span>
+            </Link>
+          )}
         </div>
       )}
     </div>

@@ -8,6 +8,7 @@ import { DeleteProjectDialog } from "@/components/projects/delete-project-dialog
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUIStore } from "@/stores/ui-store";
+import { ProjectOwnerGuard } from "@/components/projects/project-owner-guard";
 
 export default function ProjectSettingsPage({ params }: { params: Promise<{ projectId: string }> }) {
   // Unwrap params using React.use() to avoid Next.js sync access warning
@@ -49,6 +50,7 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
   };
 
   return (
+    <ProjectOwnerGuard projectId={resolvedParams.projectId}>
     <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12">
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-serif text-foreground">Project Settings</h1>
@@ -83,5 +85,6 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
         </CardContent>
       </Card>
     </div>
+    </ProjectOwnerGuard>
   );
 }

@@ -2,17 +2,18 @@
 
 import { useProject } from "@/hooks/use-projects";
 import { useRepositories } from "@/hooks/use-repositories";
-import { useMembers } from "@/hooks/use-members";
+import { useMembers, useIsProjectOwner } from "@/hooks/use-members";
+import { useAllProjectDocuments } from "@/hooks/use-documents";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
-import { 
-  Loader2, 
-  FolderGit2, 
-  Users, 
-  FileText, 
-  ArrowRight, 
-  Settings, 
-  CheckCircle2, 
-  Clock, 
+import {
+  Loader2,
+  FolderGit2,
+  Users,
+  FileText,
+  ArrowRight,
+  Settings,
+  CheckCircle2,
+  Clock,
   AlertCircle,
   RefreshCw
 } from "lucide-react";
@@ -25,10 +26,17 @@ import { cn } from "@/lib/utils";
 export default function ProjectOverviewPage() {
   const params = useParams();
   const projectId = params.projectId as string;
-  
+  const repoId = params.repoId as string;
+
   const { data: project, isLoading: isLoadingProject } = useProject(projectId);
   const { data: repositories, isLoading: isLoadingRepos } = useRepositories(projectId);
   const { data: members, isLoading: isLoadingMembers } = useMembers(projectId);
+  const { isOwner } = useIsProjectOwner(projectId);
+
+    const { groups, isAnyLoading, totalCount } = useAllProjectDocuments(
+      projectId,
+      repositories ?? []
+    );
 
   if (isLoadingProject) {
     return (
@@ -71,7 +79,7 @@ export default function ProjectOverviewPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      
+
       {/* Stats Overview */}
       <div className="grid gap-6 md:grid-cols-3">
         {/* Repositories Card */}
@@ -106,7 +114,7 @@ export default function ProjectOverviewPage() {
                     )}
                   </div>
                 </div>
-                <Link 
+                <Link
                   href={`/projects/${projectId}/repositories`}
                   className="text-xs font-medium text-[var(--teal)] hover:text-[var(--teal)]/80 flex items-center gap-1 w-fit transition-colors"
                 >
@@ -129,9 +137,20 @@ export default function ProjectOverviewPage() {
           <CardContent>
             <div className="space-y-4">
               <div className="text-4xl font-serif text-foreground leading-none">
-                —
+                {isAnyLoading ? (
+                  <div className="space-y-4">
+                    <Skeleton className="h-10 w-16" />
+                    <Skeleton className="h-4 w-28" />
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="text-4xl font-serif text-foreground leading-none">
+                      {totalCount || 0}
+                    </div>
+                  </div>
+                )}
               </div>
-              <Link 
+              <Link
                 href={`/projects/${projectId}/documents`}
                 className="text-xs font-medium text-[var(--teal)] hover:text-[var(--teal)]/80 flex items-center gap-1 w-fit transition-colors"
               >
@@ -161,7 +180,7 @@ export default function ProjectOverviewPage() {
                 <div className="text-4xl font-serif text-foreground leading-none">
                   {members?.length || 0}
                 </div>
-                <Link 
+                <Link
                   href={`/projects/${projectId}/members`}
                   className="text-xs font-medium text-[var(--teal)] hover:text-[var(--teal)]/80 flex items-center gap-1 w-fit transition-colors"
                 >
@@ -177,7 +196,7 @@ export default function ProjectOverviewPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="font-serif text-2xl text-foreground">Repositories</h2>
-          <Link 
+          <Link
             href={`/projects/${projectId}/repositories`}
             className="text-xs font-medium text-muted-foreground hover:text-[var(--teal)] transition-colors"
           >
@@ -248,19 +267,23 @@ export default function ProjectOverviewPage() {
                       <td className="px-6 py-4 text-xs text-muted-foreground">
                         <div className="flex items-center gap-1.5">
                           <Clock size={12} className="text-[var(--teal)]" />
-                          {repo.lastSyncedAt 
+                          {repo.lastSyncedAt
                             ? formatDistanceToNow(new Date(repo.lastSyncedAt), { addSuffix: true })
                             : 'Never'}
                         </div>
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <Link 
-                          href={`/projects/${projectId}/repositories/${repo.id}/config`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--muted)] hover:bg-[var(--teal)]/10 hover:text-[var(--teal)] transition-all border border-[var(--border)]"
-                        >
-                          <Settings size={14} />
-                          Configure
-                        </Link>
+                        {isOwner ? (
+                          <Link
+                            href={`/projects/${projectId}/repositories/${repo.id}/config`}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--muted)] hover:bg-[var(--teal)]/10 hover:text-[var(--teal)] transition-all border border-[var(--border)]"
+                          >
+                            <Settings size={14} />
+                            Configure
+                          </Link>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">Read only</span>
+                        )}
                       </td>
                     </tr>
                   ))

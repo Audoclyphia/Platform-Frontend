@@ -1,18 +1,19 @@
 "use client";
 
 import { useProject } from "@/hooks/use-projects";
+import { useParams, usePathname } from "next/navigation";
 import { Box, Settings, Users, FolderGit2, FileText, ArrowLeft } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useParams } from "next/navigation";
 import { ChatbotButton } from "@/components/chatbot";
+import { useIsProjectOwner } from "@/hooks/use-members";
 
 export default function ProjectLayout({ children }: { children: React.ReactNode }) {
   const params = useParams();
   const projectId = params.projectId as string;
   const pathname = usePathname();
   const { data: project, isLoading, error } = useProject(projectId);
+  const { isOwner } = useIsProjectOwner(projectId);
 
   if (isLoading) {
     return (
@@ -61,7 +62,9 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
     { name: "Repositories", href: `/projects/${projectId}/repositories`, icon: FolderGit2, exact: false },
     { name: "Documents", href: `/projects/${projectId}/documents`, icon: FileText, exact: false },
     { name: "Members", href: `/projects/${projectId}/members`, icon: Users, exact: false },
-    { name: "Settings", href: `/projects/${projectId}/settings`, icon: Settings, exact: false },
+    ...(isOwner
+      ? [{ name: "Settings", href: `/projects/${projectId}/settings`, icon: Settings, exact: false }]
+      : []),
   ];
 
   return (

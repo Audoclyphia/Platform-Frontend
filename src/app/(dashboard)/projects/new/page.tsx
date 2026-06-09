@@ -1,21 +1,38 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { ProjectCreateForm } from "@/components/projects/ProjectCreateForm";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import type { Project } from "@/types";
 import { useUIStore } from "@/stores/ui-store";
+import { useGitHubInstallations } from "@/hooks/use-github";
 
 export default function NewProjectPage() {
   const router = useRouter();
-
   const { showGlobalLoader } = useUIStore();
+  const { data: installations, isLoading: isLoadingInstallations } = useGitHubInstallations();
+
+  // Enforce GitHub App installation before creating a project
+  useEffect(() => {
+    if (!isLoadingInstallations && installations && installations.length === 0) {
+      router.push("/onboarding");
+    }
+  }, [installations, isLoadingInstallations, router]);
 
   const handleSuccess = (project: Project) => {
     showGlobalLoader("Setting up your dashboard...");
     router.push(`/projects/${project.id}`);
   };
+
+  if (isLoadingInstallations) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -36,4 +53,3 @@ export default function NewProjectPage() {
     </div>
   );
 }
-
