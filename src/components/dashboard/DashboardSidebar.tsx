@@ -21,6 +21,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Separator } from "@/components/ui/separator";
 import { useUIStore } from "@/stores";
 import { useProjects } from "@/hooks/use-projects";
+import { useIsProjectOwner } from "@/hooks/use-members";
 
 // ── Nav items (project-level) ──────────────────────────
 const PROJECT_NAV = [
@@ -46,6 +47,10 @@ export function DashboardSidebar() {
   // Extract current projectId from URL
   const projectIdMatch = pathname.match(/\/projects\/([^/]+)/);
   const activeProjectId = projectIdMatch?.[1];
+  const { isOwner } = useIsProjectOwner(activeProjectId ?? "");
+  const projectNav = isOwner
+    ? PROJECT_NAV
+    : PROJECT_NAV.filter((nav) => nav.href !== "/settings");
 
   return (
     <TooltipProvider delay={100}>
@@ -111,7 +116,7 @@ export function DashboardSidebar() {
                 {/* Sub-nav when project is active */}
                 {isActive && !collapsed && (
                   <div className="ml-6 mt-0.5 flex flex-col gap-0.5 border-l border-[var(--sidebar-border)] pl-3">
-                    {PROJECT_NAV.map((nav) => {
+                    {projectNav.map((nav) => {
                       const fullHref = `/projects/${project.id}${nav.href}`;
                       const navActive = nav.href === ""
                         ? pathname === `/projects/${project.id}`

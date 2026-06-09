@@ -4,11 +4,12 @@ import { useState } from "react";
 import { useParams } from "next/navigation";
 import { useRepositories, useRemoveRepository, useAvailableRepos, useAddRepository } from "@/hooks/use-repositories";
 import { useGitHubInstallations } from "@/hooks/use-github";
+import { useIsProjectOwner } from "@/hooks/use-members";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Loader2, Plus, Trash2, GitBranch, RefreshCw, AlertCircle, Settings } from "lucide-react";
+import { Loader2, Plus, Trash2, GitBranch, RefreshCw, AlertCircle, Settings, Lock } from "lucide-react";
 import { Github } from "@/components/ui/social-icons";
 import { formatDistanceToNow } from "date-fns";
 import { type Repository } from "@/types";
@@ -16,7 +17,8 @@ import { type Repository } from "@/types";
 export default function ProjectRepositoriesPage() {
   const params = useParams();
   const projectId = params.projectId as string;
-  
+  const { isOwner } = useIsProjectOwner(projectId);
+
   const { data: repositories, isLoading } = useRepositories(projectId);
   const { mutate: removeRepo, isPending: isRemoving } = useRemoveRepository(projectId);
 
@@ -28,30 +30,34 @@ export default function ProjectRepositoriesPage() {
         <div>
           <h2 className="text-xl font-serif text-foreground">Repositories</h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Manage GitHub repositories connected to this project.
+            {isOwner
+              ? "Manage GitHub repositories connected to this project."
+              : "Browse GitHub repositories connected to this project."}
           </p>
         </div>
-        
-        <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-          <DialogTrigger render={
-            <Button className="bg-[var(--teal)] hover:bg-[var(--teal)]/90 text-white font-medium">
-              <Plus className="w-4 h-4 mr-2" />
-              Add Repository
-            </Button>
-          } />
-          <DialogContent className="sm:max-w-[500px] bg-slate-900 border-slate-800 text-slate-50">
-            <DialogHeader>
-              <DialogTitle>Add Repository</DialogTitle>
-              <DialogDescription className="text-slate-400">
-                Select an unassigned repository from your GitHub App installations.
-              </DialogDescription>
-            </DialogHeader>
-            <AddRepositoryForm 
-              projectId={projectId} 
-              onSuccess={() => setIsAddOpen(false)} 
-            />
-          </DialogContent>
-        </Dialog>
+
+        {isOwner && (
+          <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+            <DialogTrigger render={
+              <Button className="bg-[var(--teal)] hover:bg-[var(--teal)]/90 text-white font-medium">
+                <Plus className="w-4 h-4 mr-2" />
+                Add Repository
+              </Button>
+            } />
+            <DialogContent className="sm:max-w-[500px] bg-slate-900 border-slate-800 text-slate-50">
+              <DialogHeader>
+                <DialogTitle>Add Repository</DialogTitle>
+                <DialogDescription className="text-slate-400">
+                  Select an unassigned repository from your GitHub App installations.
+                </DialogDescription>
+              </DialogHeader>
+              <AddRepositoryForm
+                projectId={projectId}
+                onSuccess={() => setIsAddOpen(false)}
+              />
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
 
       <Card className="border-[var(--border)] bg-[var(--card)]">
@@ -69,10 +75,12 @@ export default function ProjectRepositoriesPage() {
               <p className="text-sm text-slate-400 max-w-md mb-6">
                 Connect a GitHub repository to start automatically generating documentation on every commit.
               </p>
-              <Button onClick={() => setIsAddOpen(true)} variant="outline" className="border-slate-700 hover:bg-slate-800">
-                <Plus className="w-4 h-4 mr-2" />
-                Add your first repository
-              </Button>
+              {isOwner && (
+                <Button onClick={() => setIsAddOpen(true)} variant="outline" className="border-slate-700 hover:bg-slate-800">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add your first repository
+                </Button>
+              )}
             </div>
           ) : (
             <div className="flex flex-col">
@@ -111,26 +119,35 @@ export default function ProjectRepositoriesPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2 self-start sm:self-auto">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            window.location.href = `/projects/${projectId}/repositories/${repo.id}/config`;
-                          }}
-                          className="text-[var(--teal)] hover:text-[var(--teal)]/80 hover:bg-[var(--teal)]/10"
-                        >
-                          <Settings size={14} className="mr-1.5" />
-                          Configure
-                        </Button>
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          onClick={() => removeRepo(repo.id)}
-                          disabled={isRemoving}
-                          className="text-red-400 hover:text-red-300 hover:bg-red-400/10"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
+                        {isOwner ? (
+                          <>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                window.location.href = `/projects/${projectId}/repositories/${repo.id}/config`;
+                              }}
+                              className="text-[var(--teal)] hover:text-[var(--teal)]/80 hover:bg-[var(--teal)]/10"
+                            >
+                              <Settings size={14} className="mr-1.5" />
+                              Configure
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => removeRepo(repo.id)}
+                              disabled={isRemoving}
+                              className="text-red-400 hover:text-red-300 hover:bg-red-400/10"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </>
+                        ) : (
+                          <span className="flex items-center gap-1.5 text-xs text-muted-foreground px-2 py-1 rounded-md bg-muted">
+                            <Lock className="w-3 h-3" />
+                            Read only
+                          </span>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -168,15 +185,22 @@ export default function ProjectRepositoriesPage() {
                           </div>
                         </div>
                         <div className="flex items-center gap-2 self-start sm:self-auto">
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            onClick={() => removeRepo(repo.id)}
-                            disabled={isRemoving}
-                            className="text-red-400 hover:text-red-300 hover:bg-red-400/10"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
+                          {isOwner ? (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => removeRepo(repo.id)}
+                              disabled={isRemoving}
+                              className="text-red-400 hover:text-red-300 hover:bg-red-400/10"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          ) : (
+                            <span className="flex items-center gap-1.5 text-xs text-muted-foreground px-2 py-1 rounded-md bg-muted">
+                              <Lock className="w-3 h-3" />
+                              Read only
+                            </span>
+                          )}
                         </div>
                       </div>
                     ))}

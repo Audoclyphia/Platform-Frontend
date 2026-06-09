@@ -129,7 +129,7 @@ export interface DocumentationConfig {
 
 // ── Members ───────────────────────────────────
 
-export type MemberRole = "owner" | "admin" | "member";
+export type MemberRole = "owner" | "member";
 
 export interface ProjectMember {
   userId: string;

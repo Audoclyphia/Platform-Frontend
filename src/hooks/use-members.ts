@@ -6,6 +6,7 @@ import {
   useQueryClient,
   type QueryKey,
 } from "@tanstack/react-query";
+import { useSession } from "next-auth/react";
 import { apiFetch } from "@/lib/api-client";
 import {
   type ProjectMember,
@@ -13,6 +14,7 @@ import {
   type UpdateMemberRoleBody,
 } from "@/types";
 import { toast } from "sonner";
+import { useProject } from "./use-projects";
 
 export const memberKeys = {
   all: ["members"] as QueryKey,
@@ -26,6 +28,38 @@ export function useMembers(projectId: string) {
     enabled: !!projectId,
     staleTime: 5 * 60 * 1000,
   });
+}
+
+export function useIsProjectOwner(projectId: string) {
+  const { data: session } = useSession();
+  const { data: members, isLoading: isLoadingMembers } = useMembers(projectId);
+  const { data: project, isLoading: isLoadingProject } = useProject(projectId);
+
+  const userEmail = session?.user?.email?.toLowerCase();
+  const userId = session?.user?.id;
+
+  const currentMember = members?.find((member) => {
+    const m = member as ProjectMember & {
+      email?: string;
+      user_id?: string;
+    };
+    const memberEmail = (m.email ?? m.user?.email)?.toLowerCase();
+    const memberUserId = m.user_id ?? m.userId ?? m.user?.id;
+    return (
+      (userEmail && memberEmail === userEmail) ||
+      (userId && memberUserId === userId)
+    );
+  });
+
+  const ownerId = project?.ownerId ?? (project as { owner_id?: string } | undefined)?.owner_id;
+  const isOwner =
+    currentMember?.role === "owner" ||
+    (!!userId && ownerId === userId);
+
+  return {
+    isOwner: !!isOwner,
+    isLoading: isLoadingMembers || isLoadingProject,
+  };
 }
 
 export function useInviteMember(projectId: string) {

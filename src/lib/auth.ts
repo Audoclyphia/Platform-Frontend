@@ -83,11 +83,13 @@ export const authOptions: NextAuthConfig = {
           }
 
           const data = await res.json();
+          const backendUser = data.data.user;
           // The backend returns { data: { user, tokens: { accessToken, refreshToken } } }
-          // We attach the backend data to the user object temporarily so it's available in the jwt callback
+          // Use backend user id (not the OAuth provider id) for session and API authorization.
+          user.id = backendUser.id;
           (user as any).accessToken = data.data.tokens.accessToken;
-          (user as any).avatarUrl = data.data.user.avatarUrl;
-          (user as any).displayName = data.data.user.displayName;
+          (user as any).avatarUrl = backendUser.avatarUrl ?? backendUser.avatar_url;
+          (user as any).displayName = backendUser.displayName ?? backendUser.display_name;
           return true;
         } catch (error) {
           console.error(`[auth] Error syncing ${account.provider} user:`, error);
@@ -96,9 +98,10 @@ export const authOptions: NextAuthConfig = {
       }
       return true;
     },
-    async jwt({ token, user, account }) {
+    async jwt({ token, user }) {
       // On initial sign in
       if (user) {
+        token.sub = user.id;
         token.accessToken = (user as any).accessToken;
         token.avatarUrl = (user as any).avatarUrl || user.image;
         token.displayName = (user as any).displayName || user.name;
@@ -108,6 +111,7 @@ export const authOptions: NextAuthConfig = {
     async session({ session, token }) {
       session.accessToken = token.accessToken as string | undefined;
       if (session.user) {
+        session.user.id = token.sub as string;
         session.user.image = token.avatarUrl as string | undefined;
         session.user.name = token.displayName as string | undefined;
       }

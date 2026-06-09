@@ -1,11 +1,22 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useMembers, useInviteMember, useUpdateMemberRole, useRemoveMember } from "./use-members";
+import { useMembers, useInviteMember, useUpdateMemberRole, useRemoveMember, useIsProjectOwner } from "./use-members";
 import { apiFetch } from "@/lib/api-client";
 import React from "react";
 
 vi.mock("@/lib/api-client", () => ({ apiFetch: vi.fn() }));
+vi.mock("next-auth/react", () => ({
+  useSession: vi.fn(() => ({
+    data: { user: { id: "user-1", email: "owner@test.com" } },
+  })),
+}));
+vi.mock("./use-projects", () => ({
+  useProject: vi.fn(() => ({
+    data: { ownerId: "user-1" },
+    isLoading: false,
+  })),
+}));
 
 describe("use-members hooks", () => {
   let queryClient: QueryClient;
@@ -76,5 +87,35 @@ describe("use-members hooks", () => {
       method: "DELETE",
     });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["members", "list", "proj-1"] });
+  });
+
+  it("useIsProjectOwner returns true for project owners", async () => {
+    (apiFetch as any).mockResolvedValueOnce([
+      { userId: "user-1", role: "owner", user: { email: "owner@test.com" } },
+    ]);
+
+    const { result } = renderHook(() => useIsProjectOwner("proj-1"), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.isOwner).toBe(true);
+  });
+
+  it("useIsProjectOwner returns false for project members", async () => {
+    const { useSession } = await import("next-auth/react");
+    vi.mocked(useSession).mockReturnValue({
+      data: { user: { id: "user-2", email: "member@test.com" } },
+    } as any);
+    (apiFetch as any).mockResolvedValueOnce([
+      { userId: "user-2", role: "member", user: { email: "member@test.com" } },
+    ]);
+
+    const { result } = renderHook(() => useIsProjectOwner("proj-1"), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.isOwner).toBe(false);
+
+    vi.mocked(useSession).mockReturnValue({
+      data: { user: { id: "user-1", email: "owner@test.com" } },
+    } as any);
   });
 });

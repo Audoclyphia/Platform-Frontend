@@ -33,6 +33,7 @@ import {
   ChangelogConfigPanel, 
   ApiConfigPanel 
 } from "@/components/config/DocumentationPanels";
+import { ProjectOwnerGuard } from "@/components/projects/project-owner-guard";
 
 export default function RepoConfigPage() {
   const params = useParams();
@@ -77,6 +78,10 @@ export default function RepoConfigPage() {
   }
 
   return (
+    <ProjectOwnerGuard
+      projectId={projectId}
+      fallbackHref={`/projects/${projectId}/repositories`}
+    >
     <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in duration-500">
       {/* Breadcrumbs & Header */}
       <div className="flex flex-col gap-4">
@@ -223,5 +228,6 @@ export default function RepoConfigPage() {
         </div>
       </div>
     </div>
+    </ProjectOwnerGuard>
   );
 }
