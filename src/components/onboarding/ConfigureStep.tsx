@@ -62,10 +62,12 @@ export function ConfigureStep({ pendingProjectData, installationId, onComplete, 
   const handleAutoConfig = async () => {
     setMode("auto-saving");
     try {
+      // Strip installationId — it's only used for repo fetching, not the API
+      const { installationId: _inst, ...projectPayload } = pendingProjectData as any;
       // 1. Create the project
       const project = await apiFetch<Project & { repositories: any[] }>("/projects", {
         method: "POST",
-        body: JSON.stringify(pendingProjectData),
+        body: JSON.stringify(projectPayload),
       });
 
       // 2. Apply defaults to all repos in the project
@@ -94,10 +96,12 @@ export function ConfigureStep({ pendingProjectData, installationId, onComplete, 
   const handleManualSaveAndFinish = async (configs: Record<number, DocumentationConfigPayload>) => {
     setMode("manual-saving");
     try {
+      // Strip installationId — it's only used for repo fetching, not the API
+      const { installationId: _inst, ...projectPayload } = pendingProjectData as any;
       // 1. Create the project
       const project = await apiFetch<Project & { repositories: any[] }>("/projects", {
         method: "POST",
-        body: JSON.stringify(pendingProjectData),
+        body: JSON.stringify(projectPayload),
       });
 
       // 2. Apply local configs (or defaults if missing)

@@ -64,6 +64,7 @@ export function ProjectCreateForm({
       publicUrlSlug,
       isPublic,
       repositoryIds: selectedRepoIds.length > 0 ? selectedRepoIds : undefined,
+      installationId: selectedInstallationId || undefined,
     };
 
     if (isInsideWizard && onCollectData) {
