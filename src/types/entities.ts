@@ -68,7 +68,7 @@ export type RepoStatus =
   | "indexing"
   | "indexed"
   | "error"
-  | "suspended";
+  | "generating";
 
 export interface Repository {
   id: string;

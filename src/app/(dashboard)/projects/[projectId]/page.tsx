@@ -252,9 +252,9 @@ export default function ProjectOverviewPage() {
                               <CheckCircle2 size={10} /> INDEXED
                             </span>
                           )}
-                          {(repo.status === 'pending' || repo.status === 'indexing') && (
+                          {(repo.status === 'generating' || repo.status === 'indexing' || repo.status === 'pending') && (
                             <span className="flex items-center gap-1 text-[10px] font-mono text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-                              <RefreshCw size={10} className="animate-spin" /> SYNCING
+                              <RefreshCw size={10} className="animate-spin" /> {repo.status.toUpperCase()}
                             </span>
                           )}
                           {repo.status === 'error' && (
