@@ -214,3 +214,33 @@ export interface ChatHistoryResponse {
 export interface ChatSessionsResponse {
   sessions: ChatSession[];
 }
+
+
+// ────────────────── Notifications ────────────────────────
+
+export interface ProjectInviteData {
+  projectId: string;
+  projectName: string;
+  role: MemberRole;
+  inviterName: string;
+  inviteLink: string;
+  token: string;
+}
+
+export type AppNotification =
+  | {
+      id: string;
+      userId: string;
+      type: "PROJECT_INVITE";
+      data: ProjectInviteData;
+      isRead: boolean;
+      createdAt: string;
+    }
+  | {
+      id: string;
+      userId: string;
+      type: string;
+      data: Record<string, unknown>;
+      isRead: boolean;
+      createdAt: string;
+    };

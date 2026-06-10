@@ -1,15 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useState } from "react";import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
-import { Button } from "@/components/ui/button";
 import {
   Menu,
   Search,
-  Bell,
   ChevronRight,
   Sun,
   Moon,
@@ -19,6 +16,7 @@ import { useSession } from "next-auth/react";
 import { UserAccountDropdown } from "./UserAccountDropdown";
 
 import { useUIStore } from "@/stores";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 
 // Breadcrumb from pathname
 function useBreadcrumbs() {
@@ -137,18 +135,8 @@ export function DashboardHeader() {
           {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
         </button>
 
-        {/* Notifications (placeholder) */}
-        <button
-          className="relative p-2 text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-muted"
-          aria-label="Notifications"
-        >
-          <Bell size={16} />
-          {/* Unread dot */}
-          <span
-            className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[var(--ember)]"
-            aria-label="3 unread notifications"
-          />
-        </button>
+        {/* Notifications */}
+        <NotificationBell />
 
         <UserAccountDropdown />
       </div>
