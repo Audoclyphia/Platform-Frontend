@@ -36,7 +36,7 @@ export function ChatSessionsSidebar({
     useDeleteChatSession(projectId, repoId);
 
   return (
-    <div className="flex flex-col h-full w-64 flex-shrink-0 border-r border-[var(--sidebar-border)] bg-[var(--sidebar)]">
+    <div className="flex flex-col h-full w-full bg-[var(--sidebar)]">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--sidebar-border)]">
         <div className="flex items-center gap-2">
