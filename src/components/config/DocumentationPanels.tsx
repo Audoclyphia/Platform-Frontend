@@ -31,13 +31,17 @@ import {
   CommentStyle,
   CommentVerbosity,
   ChangelogFormat,
-  ApiOutputFormat,
-  README_DEFAULTS
+  ApiOutputFormat
 } from "@/lib/config-defaults";
 import { cn } from "@/lib/utils";
 import { Plus, Trash2, Info, Sparkles, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+
+const selectTriggerClass = "w-full min-w-0 bg-[var(--muted)]/30 border-[var(--border)]";
+const selectTriggerCompactClass = "w-full min-w-0 h-8 text-xs bg-[var(--card)] border-[var(--border)]";
+const selectTriggerGhostClass = "w-[120px] min-w-0 bg-transparent border-[var(--border)]";
+const selectValueClass = "truncate";
 
 // ── README Panel ─────────────────────────────────────────────────────────────
 
@@ -69,6 +73,7 @@ export function ReadmeConfigPanel({
           </div>
           <div className="flex items-center gap-3 bg-[var(--muted)]/50 p-1 rounded-lg border border-[var(--border)]">
             <button
+              type="button"
               onClick={() => toggleMode(false)}
               className={cn(
                 "px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center gap-2",
@@ -78,6 +83,7 @@ export function ReadmeConfigPanel({
               <Wand2 size={12} /> Autodetect
             </button>
             <button
+              type="button"
               onClick={() => toggleMode(true)}
               className={cn(
                 "px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center gap-2",
@@ -100,8 +106,8 @@ export function ReadmeConfigPanel({
                   const a = value.audience || "developers";
                   return (
                     <Select value={a} onValueChange={(v) => v && onChange({ ...value, audience: v as ReadmeAudience })}>
-                      <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
-                        <SelectValue>{audienceLabels[a]}</SelectValue>
+                      <SelectTrigger className={selectTriggerClass}>
+                        <SelectValue className={selectValueClass} placeholder={audienceLabels[a]} />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="users">End Users</SelectItem>
@@ -121,8 +127,8 @@ export function ReadmeConfigPanel({
                   const g = value.goal || "get_started_fast";
                   return (
                     <Select value={g} onValueChange={(v) => v && onChange({ ...value, goal: v as ReadmeGoal })}>
-                      <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
-                        <SelectValue>{goalLabels[g]}</SelectValue>
+                      <SelectTrigger className={selectTriggerClass}>
+                        <SelectValue className={selectValueClass} placeholder={goalLabels[g]} />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="get_started_fast">Get Started Fast</SelectItem>
@@ -147,8 +153,8 @@ export function ReadmeConfigPanel({
                   return (
                     <div className="grid grid-cols-2 gap-4">
                       <Select value={t} onValueChange={(v) => v && onChange({ ...value, tone: v as ReadmeTone })}>
-                        <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
-                          <SelectValue>{toneLabels[t]}</SelectValue>
+                        <SelectTrigger className={selectTriggerClass}>
+                          <SelectValue className={selectValueClass} placeholder={toneLabels[t]} />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="neutral">Neutral</SelectItem>
@@ -157,8 +163,8 @@ export function ReadmeConfigPanel({
                         </SelectContent>
                       </Select>
                       <Select value={vb} onValueChange={(v) => v && onChange({ ...value, verbosity: v as ReadmeVerbosity })}>
-                        <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
-                          <SelectValue>{verbosityLabels[vb]}</SelectValue>
+                        <SelectTrigger className={selectTriggerClass}>
+                          <SelectValue className={selectValueClass} placeholder={verbosityLabels[vb]} />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="minimal">Minimal</SelectItem>
@@ -181,8 +187,8 @@ export function ReadmeConfigPanel({
                   const b = value.include_badges || "detected";
                   return (
                     <Select value={b} onValueChange={(v) => v && onChange({ ...value, include_badges: v as ReadmeBadgePolicy })}>
-                      <SelectTrigger className="w-[120px] bg-transparent border-[var(--border)]">
-                        <SelectValue>{badgeLabels[b]}</SelectValue>
+                      <SelectTrigger className={selectTriggerGhostClass}>
+                        <SelectValue className={selectValueClass} placeholder={badgeLabels[b]} />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="none">Off</SelectItem>
@@ -235,6 +241,7 @@ export function ReadmeConfigPanel({
                   <p className="text-xs text-muted-foreground">Explicitly define which files to generate.</p>
                 </div>
                 <Button 
+                  type="button"
                   variant="outline" 
                   size="sm" 
                   className="h-8 border-dashed"
@@ -249,8 +256,9 @@ export function ReadmeConfigPanel({
 
               <div className="space-y-4">
                 {(value.markdown || []).map((file, idx) => (
-                  <div key={idx} className="p-4 rounded-xl border border-[var(--border)] bg-[var(--muted)]/10 flex flex-col gap-4 relative">
+                  <div key={idx} className="p-4 rounded-xl border border-[var(--border)] bg-[var(--muted)]/10 flex flex-col gap-4 relative overflow-hidden">
                     <button 
+                      type="button"
                       onClick={() => {
                         const next = [...(value.markdown || [])];
                         next.splice(idx, 1);
@@ -324,6 +332,7 @@ export function UmlConfigPanel({
           </div>
           <div className="flex items-center gap-3 bg-[var(--muted)]/50 p-1 rounded-lg border border-[var(--border)]">
             <button
+              type="button"
               onClick={() => onChange(null)}
               className={cn(
                 "px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center gap-2",
@@ -333,6 +342,7 @@ export function UmlConfigPanel({
               <Sparkles size={12} /> Smart Autodetect
             </button>
             <button
+              type="button"
               onClick={() => onChange([])}
               className={cn(
                 "px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center gap-2",
@@ -364,6 +374,7 @@ export function UmlConfigPanel({
                <div className="flex items-center justify-between">
                 <h3 className="font-serif text-lg">Defined Diagrams</h3>
                 <Button 
+                  type="button"
                   variant="outline" 
                   size="sm" 
                   className="h-8 border-dashed"
@@ -375,8 +386,9 @@ export function UmlConfigPanel({
               
               <div className="space-y-4">
                 {(value || []).map((diagram, idx) => (
-                  <div key={idx} className="p-4 rounded-xl border border-[var(--border)] bg-[var(--muted)]/10 grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+                  <div key={idx} className="p-4 rounded-xl border border-[var(--border)] bg-[var(--muted)]/10 grid grid-cols-1 md:grid-cols-3 gap-6 relative overflow-hidden">
                     <button 
+                      type="button"
                       onClick={() => {
                         const next = [...(value || [])];
                         next.splice(idx, 1);
@@ -402,8 +414,8 @@ export function UmlConfigPanel({
                               }
                             }}
                           >
-                            <SelectTrigger className="h-8 text-xs bg-[var(--card)]">
-                              <SelectValue>{typeLabels[diagram.type]}</SelectValue>
+                            <SelectTrigger className={selectTriggerCompactClass}>
+                              <SelectValue className={selectValueClass} placeholder={typeLabels[diagram.type]} />
                             </SelectTrigger>
                             <SelectContent>
                               <SelectItem value="class">Class Diagram</SelectItem>
@@ -476,8 +488,8 @@ export function CommentsConfigPanel({
               const cs = value.comment_style || "auto";
               return (
                 <Select value={cs} onValueChange={(v) => v && onChange({ ...value, comment_style: v as CommentStyle })}>
-                  <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
-                    <SelectValue>{styleLabels[cs]}</SelectValue>
+                  <SelectTrigger className={selectTriggerClass}>
+                    <SelectValue className={selectValueClass} placeholder={styleLabels[cs]} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="auto">Auto (Language Default)</SelectItem>
@@ -496,8 +508,8 @@ export function CommentsConfigPanel({
               const cv = value.verbosity || "standard";
               return (
                 <Select value={cv} onValueChange={(v) => v && onChange({ ...value, verbosity: v as CommentVerbosity })}>
-                  <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)]">
-                    <SelectValue>{verbLabels[cv]}</SelectValue>
+                  <SelectTrigger className={selectTriggerClass}>
+                    <SelectValue className={selectValueClass} placeholder={verbLabels[cv]} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="minimal">Minimal (Essentials Only)</SelectItem>
@@ -548,8 +560,8 @@ export function ChangelogConfigPanel({
           const fs = value.format_style || "keepachangelog";
           return (
             <Select value={fs} onValueChange={(v) => v && onChange({ ...value, format_style: v as ChangelogFormat })}>
-              <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)] max-w-sm">
-                <SelectValue>{fmtLabels[fs]}</SelectValue>
+              <SelectTrigger className="w-full max-w-sm min-w-0 bg-[var(--muted)]/30 border-[var(--border)]">
+                <SelectValue className={selectValueClass} placeholder={fmtLabels[fs]} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="keepachangelog">Keep a Changelog</SelectItem>
@@ -596,8 +608,8 @@ export function ApiConfigPanel({
           const of_ = value.output_format || "openapi_yaml";
           return (
             <Select value={of_} onValueChange={(v) => v && onChange({ ...value, output_format: v as ApiOutputFormat })}>
-              <SelectTrigger className="bg-[var(--muted)]/30 border-[var(--border)] max-w-sm">
-                <SelectValue>{fmtLabels[of_]}</SelectValue>
+              <SelectTrigger className="w-full max-w-sm min-w-0 bg-[var(--muted)]/30 border-[var(--border)]">
+                <SelectValue className={selectValueClass} placeholder={fmtLabels[of_]} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="openapi_yaml">OpenAPI (YAML)</SelectItem>

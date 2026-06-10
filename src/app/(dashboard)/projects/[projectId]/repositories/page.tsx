@@ -219,6 +219,7 @@ function StatusBadge({ status }: { status: Repository["status"] }) {
   const statusStyles = {
     pending: "text-amber-400 bg-amber-400/10 border-amber-400/20",
     indexing: "text-blue-400 bg-blue-400/10 border-blue-400/20",
+    generating: "text-purple-400 bg-purple-400/10 border-purple-400/20", // added
     indexed: "text-green-400 bg-green-400/10 border-green-400/20",
     error: "text-red-400 bg-red-400/10 border-red-400/20",
     suspended: "text-slate-400 bg-slate-400/10 border-slate-400/20",
