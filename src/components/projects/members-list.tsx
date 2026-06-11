@@ -106,27 +106,25 @@ export function MembersList({
               <div className="divide-y border rounded-lg overflow-hidden">
                 {activeMembers.map((member: any) => {
                   const memberUserId = getProjectMemberUserId(member);
-                  const initials = (
-                    member.display_name || member.email || "?"
-                  )
-                    .charAt(0)
-                    .toUpperCase();
+                  const displayName = member.displayName;
+                  const email = member.email;
+                  const initials = displayName ? displayName.charAt(0).toUpperCase() : email.charAt(0).toUpperCase();
                   return (
                     <div
-                      key={memberUserId ?? member.email}
+                      key={memberUserId ?? email}
                       className="flex items-center justify-between p-4 bg-card"
                     >
                       <div className="flex items-center gap-4">
                         <Avatar>
-                          <AvatarImage src={member.avatar_url || ""} />
+                          <AvatarImage src={member.avatarUrl || ""} />
                           <AvatarFallback>{initials}</AvatarFallback>
                         </Avatar>
                         <div>
                           <p className="font-medium">
-                            {member.display_name || "—"}
+                            {displayName || "User"}
                           </p>
                           <p className="text-sm text-muted-foreground">
-                            {member.email}
+                            {email}
                           </p>
                         </div>
                       </div>
@@ -165,7 +163,7 @@ export function MembersList({
                             onClick={() =>
                               handleRemove(
                                 member,
-                                member.display_name || member.email
+                                displayName
                               )
                             }
                           >

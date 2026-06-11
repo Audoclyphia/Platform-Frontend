@@ -135,8 +135,13 @@ export interface ProjectMember {
   userId: string;
   projectId: string;
   role: MemberRole;
-  user: User;
-  joinedAt: string;
+  displayName: string | null;
+  avatarUrl: string | null;
+  email: string;
+  addedAt: string;
+  status?: "active" | "invited";
+  invitationId?: string;
+  expiresAt?: string | null;
 }
 
 export interface InviteMemberBody {
