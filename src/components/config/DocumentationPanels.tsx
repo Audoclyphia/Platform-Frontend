@@ -22,7 +22,6 @@ import {
   ReadmeGoal, 
   ReadmeVerbosity, 
   ReadmeTone, 
-  ReadmeBadgePolicy,
   ALL_README_SECTIONS,
   UmlDiagramConfig,
   CommentsConfig,
@@ -52,13 +51,13 @@ export function ReadmeConfigPanel({
   value: ReadmeConfig, 
   onChange: (v: ReadmeConfig) => void 
 }) {
-  const isManualMode = !!value.markdown;
+  const isManualMode = !!value.custom_markdowns;
 
   const toggleMode = (manual: boolean) => {
     if (manual) {
-      onChange({ ...value, markdown: [] });
+      onChange({ ...value, custom_markdowns: [] });
     } else {
-      const { markdown, ...rest } = value;
+      const { custom_markdowns, ...rest } = value;
       onChange(rest);
     }
   };
@@ -180,24 +179,12 @@ export function ReadmeConfigPanel({
               <div className="flex items-center justify-between p-4 rounded-lg border border-[var(--border)] bg-[var(--muted)]/20">
                 <div className="space-y-1">
                   <Label className="text-sm">Badges Policy</Label>
-                  <p className="text-[10px] text-muted-foreground">Auto-detect build/license badges.</p>
+                  <p className="text-[10px] text-muted-foreground">Include build/license badges.</p>
                 </div>
-{(() => {
-                  const badgeLabels: Record<string, string> = { none: "Off", detected: "Auto", custom: "Custom" };
-                  const b = value.include_badges || "detected";
-                  return (
-                    <Select value={b} onValueChange={(v) => v && onChange({ ...value, include_badges: v as ReadmeBadgePolicy })}>
-                      <SelectTrigger className={selectTriggerGhostClass}>
-                        <SelectValue className={selectValueClass} placeholder={badgeLabels[b]} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none">Off</SelectItem>
-                        <SelectItem value="detected">Auto</SelectItem>
-                        <SelectItem value="custom">Custom</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  );
-                })()}
+                <Switch 
+                  checked={!!value.include_badges} 
+                  onCheckedChange={(v) => onChange({ ...value, include_badges: v })} 
+                />
               </div>
             </div>
           </div>
@@ -247,7 +234,7 @@ export function ReadmeConfigPanel({
                   className="h-8 border-dashed"
                   onClick={() => onChange({ 
                     ...value, 
-                    markdown: [...(value.markdown || []), { file_path: "docs/NEW.md", title: "New Document" }] 
+                    custom_markdowns: [...(value.custom_markdowns || []), { path: "docs/NEW.md", title: "New Document" }] 
                   })}
                 >
                   <Plus size={14} className="mr-1" /> Add File
@@ -255,14 +242,14 @@ export function ReadmeConfigPanel({
               </div>
 
               <div className="space-y-4">
-                {(value.markdown || []).map((file, idx) => (
+                {(value.custom_markdowns || []).map((file, idx) => (
                   <div key={idx} className="p-4 rounded-xl border border-[var(--border)] bg-[var(--muted)]/10 flex flex-col gap-4 relative overflow-hidden">
                     <button 
                       type="button"
                       onClick={() => {
-                        const next = [...(value.markdown || [])];
+                        const next = [...(value.custom_markdowns || [])];
                         next.splice(idx, 1);
-                        onChange({ ...value, markdown: next });
+                        onChange({ ...value, custom_markdowns: next });
                       }}
                       className="absolute top-4 right-4 text-muted-foreground hover:text-red-500 transition-colors"
                     >
@@ -273,11 +260,11 @@ export function ReadmeConfigPanel({
                       <div className="space-y-2">
                         <Label className="text-[10px] uppercase font-mono">File Path</Label>
                         <Input 
-                          value={file.file_path} 
+                          value={file.path} 
                           onChange={(e) => {
-                            const next = [...(value.markdown || [])];
-                            next[idx] = { ...file, file_path: e.target.value };
-                            onChange({ ...value, markdown: next });
+                            const next = [...(value.custom_markdowns || [])];
+                            next[idx] = { ...file, path: e.target.value };
+                            onChange({ ...value, custom_markdowns: next });
                           }}
                           className="h-8 text-xs bg-[var(--card)]"
                         />
@@ -287,9 +274,9 @@ export function ReadmeConfigPanel({
                         <Input 
                           value={file.title} 
                           onChange={(e) => {
-                            const next = [...(value.markdown || [])];
+                            const next = [...(value.custom_markdowns || [])];
                             next[idx] = { ...file, title: e.target.value };
-                            onChange({ ...value, markdown: next });
+                            onChange({ ...value, custom_markdowns: next });
                           }}
                           className="h-8 text-xs bg-[var(--card)]"
                         />
@@ -297,7 +284,7 @@ export function ReadmeConfigPanel({
                     </div>
                   </div>
                 ))}
-                {value.markdown?.length === 0 && (
+                {value.custom_markdowns?.length === 0 && (
                   <div className="text-center py-12 border border-dashed rounded-xl border-[var(--border)] text-muted-foreground text-sm">
                     No custom files defined. Add one to begin manual configuration.
                   </div>
@@ -378,7 +365,7 @@ export function UmlConfigPanel({
                   variant="outline" 
                   size="sm" 
                   className="h-8 border-dashed"
-                  onClick={() => onChange([...(value || []), { type: "architecture", syntax: "mermaid", title: "System Architecture" }])}
+                  onClick={() => onChange([...(value || []), { type: "architecture", title: "System Architecture" }])}
                 >
                   <Plus size={14} className="mr-1" /> Add Diagram
                 </Button>

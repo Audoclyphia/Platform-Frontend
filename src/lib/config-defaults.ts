@@ -12,7 +12,6 @@ export type ReadmeGoal =
   | "architecture_overview";
 export type ReadmeVerbosity = "minimal" | "standard" | "detailed";
 export type ReadmeTone = "neutral" | "friendly" | "formal";
-export type ReadmeBadgePolicy = "none" | "detected" | "custom";
 
 export const ALL_README_SECTIONS = [
   "title_description",
@@ -35,14 +34,9 @@ export const ALL_README_SECTIONS = [
 
 export type ReadmeSection = (typeof ALL_README_SECTIONS)[number];
 
-export interface MarkdownOutputConfig {
-  file_path: string;
+export interface CustomMarkdownConfig {
+  path: string;
   title?: string;
-  tone?: ReadmeTone;
-  sections?: ReadmeSection[];
-  include_badges?: boolean;
-  include_folder_structure?: boolean;
-  image_path?: string;
 }
 
 export interface ReadmeConfig {
@@ -50,27 +44,17 @@ export interface ReadmeConfig {
   goal?: ReadmeGoal;
   verbosity?: ReadmeVerbosity;
   tone?: ReadmeTone;
-  include_badges?: ReadmeBadgePolicy;
-  custom_badges?: string[];
+  include_badges?: boolean;
   sections?: ReadmeSection[];
-  project_scope?: boolean;
-  /** When present → Manual mode. When absent → Autodetect mode. */
-  markdown?: MarkdownOutputConfig[];
+  custom_markdowns?: CustomMarkdownConfig[];
 }
 
 export type UmlType = "class" | "sequence" | "architecture";
-export type UmlSyntax = "mermaid" | "plantuml";
 
 export interface UmlDiagramConfig {
   type: UmlType;
-  syntax?: UmlSyntax;
   title?: string;
-  description?: string;
   include_in_readme?: boolean;
-  include_legend?: boolean;
-  style?: string;
-  scope?: string;
-  whole_project?: boolean;
 }
 
 export type CommentStyle = "docstring" | "inline" | "block" | "auto";
@@ -113,8 +97,7 @@ export const README_DEFAULTS: ReadmeConfig = {
   goal: "get_started_fast",
   verbosity: "standard",
   tone: "neutral",
-  include_badges: "detected",
-  custom_badges: [],
+  include_badges: true,
   sections: [
     "title_description",
     "project_overview",
@@ -124,8 +107,7 @@ export const README_DEFAULTS: ReadmeConfig = {
     "quickstart",
     "usage",
   ],
-  project_scope: false,
-  // markdown intentionally omitted = autodetect
+  // custom_markdowns intentionally omitted = autodetect
 };
 
 export const COMMENTS_DEFAULTS: CommentsConfig = {
