@@ -34,6 +34,6 @@ export function useAvailableRepositories(installationId?: number) {
         `/repositories/available?installationId=${installationId}`
       ),
     enabled: !!installationId,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
   });
 }

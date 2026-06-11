@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCreateProject, useGitHubInstallations, useAvailableRepositories } from "@/hooks";
-import { Loader2, CheckCircle2, Circle } from "lucide-react";
+import { Loader2, CheckCircle2, Circle, ExternalLink } from "lucide-react";
 import { Github } from "@/components/ui/social-icons";
 import { toast } from "sonner";
 import type { Project } from "@/types";
@@ -41,9 +41,24 @@ export function ProjectCreateForm({
   const [selectedInstallationId, setSelectedInstallationId] = useState<string>(preselectedInstallationId || "");
   const [selectedRepoIds, setSelectedRepoIds] = useState<number[]>([]);
 
-  const { data: availableRepos, isLoading: isLoadingRepos } = useAvailableRepositories(
+  const { data: availableRepos, isLoading: isLoadingRepos, refetch: refetchRepos } = useAvailableRepositories(
     selectedInstallationId ? parseInt(selectedInstallationId, 10) : undefined
   );
+
+  // Open GitHub App config in a new tab, then auto-refetch when user returns
+  const openGitHubConfig = useCallback(() => {
+    const url = `https://github.com/apps/${
+      process.env.NEXT_PUBLIC_GITHUB_APP_SLUG ?? "audoclyphia"
+    }/installations/new`;
+    window.open(url, "_blank");
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        refetchRepos();
+        document.removeEventListener("visibilitychange", handleVisibility);
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+  }, [refetchRepos]);
 
   const toggleRepo = (id: number) => {
     setSelectedRepoIds((prev) =>
@@ -192,7 +207,17 @@ export function ProjectCreateForm({
 
                 {selectedInstallationId && (
                   <div className="space-y-3">
-                    <Label>Available Repositories</Label>
+                    <div className="flex items-center justify-between">
+                      <Label>Available Repositories</Label>
+                      <button
+                        type="button"
+                        onClick={openGitHubConfig}
+                        className="flex items-center gap-1.5 text-xs text-[var(--teal)] hover:text-[var(--teal)]/80 transition-colors"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                        Configure GitHub App
+                      </button>
+                    </div>
                     {isLoadingRepos ? (
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Loader2 className="w-4 h-4 animate-spin" /> Fetching available repositories...

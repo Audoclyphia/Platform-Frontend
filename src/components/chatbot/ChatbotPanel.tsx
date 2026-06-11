@@ -414,12 +414,13 @@ export function ChatbotPanel({ projectId, onClose }: ChatbotPanelProps) {
                     id="chatbot-repo-selector"
                     className="h-7 text-xs font-sans border-[var(--border)] bg-[var(--card)] max-w-[170px] cursor-pointer"
                   >
-                    <SelectValue placeholder="Select repo" />
+                    <SelectValue 
+                      placeholder="Select repo" 
+                      displayValue={selectedRepoId === "all" ? "All Repositories" : indexedRepos.find(r => r.id === selectedRepoId)?.fullName}
+                    />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all" className="text-xs font-sans font-medium">
-                      All Repositories
-                    </SelectItem>
+                    <SelectItem value="all" className="text-xs font-sans font-medium">All Repositories</SelectItem>
                     {indexedRepos.map((repo: Repository) => (
                       <SelectItem key={repo.id} value={repo.id} className="text-xs font-sans">
                         {repo.fullName}
@@ -544,12 +545,13 @@ export function ChatbotPanel({ projectId, onClose }: ChatbotPanelProps) {
                       disabled={isStreaming}
                     >
                       <SelectTrigger className="h-7 text-xs font-sans border-[var(--border)] bg-[var(--card)] flex-1">
-                        <SelectValue placeholder="Select repository" />
+                        <SelectValue 
+                          placeholder="Select repository" 
+                          displayValue={selectedRepoId === "all" ? "All Repositories" : indexedRepos.find(r => r.id === selectedRepoId)?.fullName}
+                        />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all" className="text-xs font-sans font-medium">
-                          All Repositories
-                        </SelectItem>
+                        <SelectItem value="all" className="text-xs font-sans font-medium">All Repositories</SelectItem>
                         {indexedRepos.map((repo: Repository) => (
                           <SelectItem key={repo.id} value={repo.id} className="text-xs font-sans">
                             {repo.fullName}

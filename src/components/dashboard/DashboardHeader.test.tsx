@@ -33,9 +33,9 @@ describe("DashboardHeader", () => {
   it("should render breadcrumbs based on pathname", () => {
     renderHeader();
     // "/projects/proj-123/repositories" should yield:
-    // "Projects", "Project" (due to mask), "Repositories"
+    // "Projects", "Project" (fallback since hook isn't mocked with data), "Repositories"
     expect(screen.getByText("Projects")).toBeInTheDocument();
-    expect(screen.getByText("Project")).toBeInTheDocument(); // The masked ID
+    expect(screen.getByText("Project")).toBeInTheDocument();
     expect(screen.getByText("Repositories")).toBeInTheDocument();
   });
 

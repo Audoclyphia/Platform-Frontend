@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import {
   FileText,
   GitBranch,
@@ -17,6 +18,7 @@ import {
   Loader2,
   FolderOpen,
   Eye,
+  Plus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
@@ -340,6 +342,8 @@ export function FileExplorerPanel({
     [groups]
   );
 
+  const router = useRouter();
+
   return (
     <div className="flex flex-col h-full bg-[var(--sidebar)] border-r border-[var(--sidebar-border)]">
       {/* Header */}
@@ -350,10 +354,17 @@ export function FileExplorerPanel({
             Explorer
           </span>
           {!isAnyLoading && totalCount > 0 && (
-            <span className="ml-auto text-[9px] font-mono text-muted-foreground/50 bg-[var(--sidebar-accent)] px-1.5 py-0.5 rounded">
+            <span className="text-[9px] font-mono text-muted-foreground/50 bg-[var(--sidebar-accent)] px-1.5 py-0.5 rounded">
               {totalCount}
             </span>
           )}
+          <button
+            onClick={() => router.push("/projects/new")}
+            title="Add new repository"
+            className="ml-auto flex items-center justify-center w-5 h-5 rounded-md bg-[var(--teal)]/10 hover:bg-[var(--teal)]/20 text-[var(--teal)] transition-colors duration-150 cursor-pointer"
+          >
+            <Plus size={11} strokeWidth={2.5} />
+          </button>
         </div>
 
         {/* Search */}

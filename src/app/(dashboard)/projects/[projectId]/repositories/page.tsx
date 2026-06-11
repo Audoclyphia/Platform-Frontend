@@ -285,7 +285,14 @@ function AddRepositoryForm({ projectId, onSuccess }: { projectId: string; onSucc
         <label className="text-sm font-medium text-slate-200">GitHub Installation</label>
         <Select value={installationId} onValueChange={(val: string | null) => { setInstallationId(val || ""); setSelectedRepoId(""); }}>
           <SelectTrigger className="w-full bg-slate-950 border-slate-800">
-            <SelectValue placeholder="Select installation account" />
+            <SelectValue
+              placeholder="Select installation account"
+              displayValue={
+                installationId
+                  ? (installations.find(i => i.installationId.toString() === installationId)?.accountLogin ?? installationId)
+                  : undefined
+              }
+            />
           </SelectTrigger>
           <SelectContent className="bg-slate-900 border-slate-800">
             {installations.map((inst) => (
@@ -311,7 +318,14 @@ function AddRepositoryForm({ projectId, onSuccess }: { projectId: string; onSucc
           ) : (
             <Select value={selectedRepoId} onValueChange={(val: string | null) => setSelectedRepoId(val || "")}>
               <SelectTrigger className="w-full bg-slate-950 border-slate-800">
-                <SelectValue placeholder="Select a repository" />
+                <SelectValue
+                  placeholder="Select a repository"
+                  displayValue={
+                    selectedRepoId
+                      ? (allRepos?.find(r => r.githubRepoId.toString() === selectedRepoId)?.fullName ?? selectedRepoId)
+                      : undefined
+                  }
+                />
               </SelectTrigger>
               <SelectContent 
                 className="bg-slate-900 border-slate-800 !max-h-[200px]"

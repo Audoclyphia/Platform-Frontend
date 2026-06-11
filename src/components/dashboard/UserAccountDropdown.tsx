@@ -94,7 +94,7 @@ export function UserAccountDropdown({ align = "end", showLabel = false, classNam
 
         <div className="p-1">
           <DropdownMenuItem
-            className="flex items-center gap-2 text-red-400 focus:text-red-400 focus:bg-red-400/10 cursor-pointer w-full"
+            className="flex items-center gap-2 text-red-400 focus:text-white focus:bg-red-500 cursor-pointer w-full"
             onClick={() => signOut({ callbackUrl: "/" })}
           >
             <LogOut size={14} />
