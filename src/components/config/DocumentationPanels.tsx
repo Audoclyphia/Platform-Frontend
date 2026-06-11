@@ -53,8 +53,9 @@ export function ReadmeConfigPanel({
   value: ReadmeConfig, 
   onChange: (v: ReadmeConfig) => void 
 }) {
-  const [savedMarkdowns, setSavedMarkdowns] = useState<CustomMarkdownConfig[]>(value.custom_markdowns || []);
-  const isManualMode = !!value.custom_markdowns;
+  const manualMarkdowns = value.custom_markdowns || (value as any).customMarkdowns || (value as any).custom_markdown || (value as any).markdowns;
+  const isManualMode = Array.isArray(manualMarkdowns);
+  const [savedMarkdowns, setSavedMarkdowns] = useState<CustomMarkdownConfig[]>(isManualMode ? manualMarkdowns : []);
 
   const toggleMode = (manual: boolean) => {
     if (manual) {
@@ -68,7 +69,7 @@ export function ReadmeConfigPanel({
     }
   };
 
-  const markdownsToRender = isManualMode ? (value.custom_markdowns || []) : savedMarkdowns;
+  const markdownsToRender = isManualMode ? manualMarkdowns : savedMarkdowns;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
@@ -260,7 +261,7 @@ export function ReadmeConfigPanel({
                 className="h-8 border-dashed"
                 onClick={() => onChange({ 
                   ...value, 
-                  custom_markdowns: [...(value.custom_markdowns || []), { path: "docs/NEW.md", title: "New Document" }] 
+                  custom_markdowns: [...(manualMarkdowns || []), { path: "docs/NEW.md", title: "New Document" }] 
                 })}
               >
                 <Plus size={14} className="mr-1" /> Add File
@@ -273,7 +274,7 @@ export function ReadmeConfigPanel({
                   <button 
                     type="button"
                     onClick={() => {
-                      const next = [...(value.custom_markdowns || [])];
+                      const next = [...(manualMarkdowns || [])];
                       next.splice(idx, 1);
                       onChange({ ...value, custom_markdowns: next });
                     }}
@@ -288,7 +289,7 @@ export function ReadmeConfigPanel({
                       <Input 
                         value={file.path} 
                         onChange={(e) => {
-                          const next = [...(value.custom_markdowns || [])];
+                          const next = [...(manualMarkdowns || [])];
                           next[idx] = { ...file, path: e.target.value };
                           onChange({ ...value, custom_markdowns: next });
                         }}
@@ -300,7 +301,7 @@ export function ReadmeConfigPanel({
                       <Input 
                         value={file.title || ""} 
                         onChange={(e) => {
-                          const next = [...(value.custom_markdowns || [])];
+                          const next = [...(manualMarkdowns || [])];
                           next[idx] = { ...file, title: e.target.value };
                           onChange({ ...value, custom_markdowns: next });
                         }}

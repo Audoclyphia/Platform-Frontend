@@ -136,15 +136,65 @@ export const CONFIG_DEFAULTS: DocumentationConfigPayload = {
 
 /** Merge a saved JSONB config with defaults — saved values win. */
 export function mergeWithDefaults(
-  saved: Record<string, unknown>
+  savedInput: Record<string, unknown> | string | null
 ): DocumentationConfigPayload {
+  if (!savedInput) {
+    return { ...CONFIG_DEFAULTS };
+  }
+  
+  let saved: Record<string, any>;
+  try {
+    saved = typeof savedInput === "string" ? JSON.parse(savedInput) : savedInput;
+  } catch (e) {
+    saved = {};
+  }
+
+  // Unwrap nested config just in case
+  while (saved.config && typeof saved.config === "object") {
+    saved = saved.config;
+  }
+
+  const savedReadme = saved.readme || {};
+  let foundMarkdowns = savedReadme.custom_markdowns 
+    || savedReadme.customMarkdowns
+    || savedReadme.custom_markdown 
+    || savedReadme.markdowns
+    || saved.custom_markdowns 
+    || saved.customMarkdowns
+    || saved.custom_markdown;
+
+  if (typeof foundMarkdowns === "string") {
+    try {
+      foundMarkdowns = JSON.parse(foundMarkdowns);
+    } catch (e) {
+      foundMarkdowns = undefined;
+    }
+  }
+
+  let mappedUml: UmlDiagramConfig[] | null = null;
+  let savedUml = saved.uml || saved.umls || saved.diagrams?.uml;
+  if (typeof savedUml === "string") {
+    try { savedUml = JSON.parse(savedUml); } catch(e) {}
+  }
+
+  if (Array.isArray(savedUml)) {
+    mappedUml = savedUml.map((u: any) => ({
+      type: u.diagram_type || u.type || "architecture",
+      title: u.label || u.title || "",
+      include_in_readme: u.include_in_readme || false,
+    }));
+  } else if (savedUml === null || saved.uml === null) {
+    mappedUml = null;
+  }
+
   return {
     user_prompt: (saved.user_prompt as string | undefined) ?? CONFIG_DEFAULTS.user_prompt,
     readme: {
       ...README_DEFAULTS,
-      ...(saved.readme as ReadmeConfig | undefined),
+      ...savedReadme,
+      ...(foundMarkdowns ? { custom_markdowns: foundMarkdowns } : {}),
     },
-    uml: (saved.uml as UmlDiagramConfig[] | null | undefined) ?? null,
+    uml: mappedUml,
     comments: {
       ...COMMENTS_DEFAULTS,
       ...(saved.comments as CommentsConfig | undefined),

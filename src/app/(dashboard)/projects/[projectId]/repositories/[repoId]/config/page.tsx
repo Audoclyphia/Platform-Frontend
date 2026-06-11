@@ -61,7 +61,18 @@ export default function RepoConfigPage() {
 
   const handleSave = () => {
     if (!config) return;
-    updateConfig(config as any, {
+
+    // Map back to backend format
+    const payloadToSave: any = { ...config };
+    if (Array.isArray(payloadToSave.uml)) {
+      payloadToSave.uml = payloadToSave.uml.map((u: any) => ({
+        diagram_type: u.type,
+        label: u.title,
+        include_in_readme: u.include_in_readme
+      }));
+    }
+
+    updateConfig(payloadToSave, {
       onSuccess: () => {
         toast.success("Configuration saved successfully");
       },
