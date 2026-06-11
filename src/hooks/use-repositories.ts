@@ -90,3 +90,17 @@ export function useRemoveRepository(projectId: string) {
     },
   });
 }
+
+export function useAllRepos(installationId?: number) {
+  return useQuery({
+    queryKey: [...repositoryKeys.all, "all-repos", installationId] as QueryKey,
+    queryFn: () =>
+      apiFetch<AvailableRepo[]>(
+        installationId
+          ? `/repositories/all?installationId=${installationId}`
+          : `/repositories/all`
+      ),
+    enabled: !!installationId,
+    staleTime: 5 * 60 * 1000,
+  });
+}

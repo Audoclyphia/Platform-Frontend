@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import { useRepositories, useRemoveRepository, useAvailableRepos, useAddRepository } from "@/hooks/use-repositories";
+import { useRepositories, useRemoveRepository, useAllRepos, useAddRepository } from "@/hooks/use-repositories";
 import { useGitHubInstallations } from "@/hooks/use-github";
 import { useIsProjectOwner } from "@/hooks/use-members";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
@@ -234,14 +234,20 @@ function StatusBadge({ status }: { status: Repository["status"] }) {
 
 function AddRepositoryForm({ projectId, onSuccess }: { projectId: string; onSuccess: () => void }) {
   const { data: installations, isLoading: isLoadingInst } = useGitHubInstallations();
+  const { data: currentRepos } = useRepositories(projectId);
   const [installationId, setInstallationId] = useState<string>("");
   
-  const { data: availableRepos, isLoading: isLoadingRepos } = useAvailableRepos(
+  const { data: allRepos, isLoading: isLoadingRepos } = useAllRepos(
     installationId ? parseInt(installationId, 10) : undefined
   );
   
   const { mutate: addRepo, isPending } = useAddRepository(projectId);
   const [selectedRepoId, setSelectedRepoId] = useState<string>("");
+
+  // Create a Set of githubRepoIds that are already in the current project
+  const currentRepoGithubIds = new Set(
+    (currentRepos || []).map((r) => r.githubRepoId?.toString() || "")
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -298,33 +304,53 @@ function AddRepositoryForm({ projectId, onSuccess }: { projectId: string; onSucc
             <div className="flex items-center gap-2 text-sm text-slate-400 h-10">
               <Loader2 className="w-4 h-4 animate-spin" /> Fetching repositories...
             </div>
-          ) : !availableRepos || availableRepos.length === 0 ? (
+          ) : !allRepos || allRepos.length === 0 ? (
             <div className="text-sm text-slate-400 p-3 border border-dashed border-slate-800 rounded-md bg-slate-950/50">
-              No unassigned repositories available in this installation.
+              No repositories available in this installation.
             </div>
           ) : (
             <Select value={selectedRepoId} onValueChange={(val: string | null) => setSelectedRepoId(val || "")}>
               <SelectTrigger className="w-full bg-slate-950 border-slate-800">
                 <SelectValue placeholder="Select a repository" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-800">
-                {availableRepos.map((repo) => {
+              <SelectContent 
+                className="bg-slate-900 border-slate-800 !max-h-[200px]"
+                position="popper"
+                sideOffset={5}
+              >
+                {allRepos.map((repo) => {
                   const isSupported = repo.isSupported !== false;
+                  const isAlreadyInCurrentProject = currentRepoGithubIds.has(repo.githubRepoId.toString());
+                  const isDisabled = !isSupported || isAlreadyInCurrentProject;
+                  
                   return (
                     <SelectItem 
                       key={repo.githubRepoId} 
                       value={repo.githubRepoId.toString()}
-                      disabled={!isSupported}
-                      className={!isSupported ? "opacity-50" : ""}
-                      title={!isSupported ? "Unsupported language" : undefined}
+                      disabled={isDisabled}
+                      className={isDisabled ? "opacity-50" : ""}
+                      title={
+                        isAlreadyInCurrentProject 
+                          ? "This repository is already in this project" 
+                          : !isSupported 
+                          ? "This repository contains unsupported languages" 
+                          : undefined
+                      }
                     >
-                      <div className="flex items-center gap-2">
-                        <span>{repo.fullName}</span>
-                        {!isSupported && (
-                          <span className="text-[10px] uppercase font-bold tracking-wider text-amber-600 bg-amber-500/10 px-1.5 py-0.5 rounded">
-                            Unsupported
-                          </span>
-                        )}
+                      <div className="flex items-center justify-between w-full gap-3">
+                        <span className="flex-1 truncate">{repo.fullName}</span>
+                        <div className="flex items-center gap-1.5 flex-shrink-0">
+                          {isAlreadyInCurrentProject && (
+                            <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 bg-slate-500/10 px-1.5 py-0.5 rounded border border-slate-500/20">
+                              Already Added
+                            </span>
+                          )}
+                          {!isSupported && !isAlreadyInCurrentProject && (
+                            <span className="text-[10px] uppercase font-bold tracking-wider text-amber-600 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
+                              Unsupported
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </SelectItem>
                   );
