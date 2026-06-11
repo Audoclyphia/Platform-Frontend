@@ -22,20 +22,31 @@ function SelectValue({
   className, 
   children,
   placeholder,
+  displayValue,
   ...props 
-}: SelectPrimitive.Value.Props & { placeholder?: string; children?: React.ReactNode }) {
+}: SelectPrimitive.Value.Props & { placeholder?: string; children?: React.ReactNode; displayValue?: string }) {
+  // Explicit displayValue: show label text (or placeholder when value not yet set)
+  if (displayValue !== undefined) {
+    return (
+      <span className={cn("flex flex-1 text-left", !displayValue && "text-muted-foreground", className)}>
+        {displayValue || placeholder}
+      </span>
+    );
+  }
+  // Manual children override
   if (children !== undefined) {
-    // Manual label override — caller controls what is displayed
     return (
       <span className={cn("flex flex-1 text-left", className)}>
         {children}
       </span>
     );
   }
+  // Auto mode — let Base UI mirror the selected ItemText
   return (
     <SelectPrimitive.Value
       data-slot="select-value"
       className={cn("flex flex-1 text-left", className)}
+      placeholder={placeholder}
       {...props}
     />
   );

@@ -17,22 +17,56 @@ import { UserAccountDropdown } from "./UserAccountDropdown";
 
 import { useUIStore } from "@/stores";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { useProject } from "@/hooks/use-projects";
+import { useRepository } from "@/hooks/use-repositories";
 
 // Breadcrumb from pathname
 function useBreadcrumbs() {
   const pathname = usePathname();
   const segments = pathname.split("/").filter(Boolean);
+  
+  // Extract potential IDs from the URL
+  const projectIdIndex = segments.indexOf("projects") + 1;
+  const repoIdIndex = segments.indexOf("repositories") + 1;
+  
+  const projectId = projectIdIndex > 0 && projectIdIndex < segments.length ? segments[projectIdIndex] : "";
+  const repoId = repoIdIndex > 0 && repoIdIndex < segments.length ? segments[repoIdIndex] : "";
+
+  // Fetch the human-readable names (the hooks use `enabled: !!id` internally so they won't fire incorrectly)
+  const { data: project } = useProject(projectId);
+  const { data: repo } = useRepository(projectId, repoId);
+
   const crumbs: { label: string; href: string }[] = [];
 
   let path = "";
   for (const seg of segments) {
     path += `/${seg}`;
-    // Humanize segment
-    const label = seg
-      .replace(/^(proj|repo)-[a-z0-9]+$/, "Project") // stub ID masking first!
-      .replace(/[-_]/g, " ")
-      .replace(/([a-z])([A-Z])/g, "$1 $2")
-      .replace(/\b\w/g, (c) => c.toUpperCase());
+
+    const isId = 
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(seg) || // UUID
+      /^[0-9a-f]{24}$/i.test(seg) || // ObjectId
+      /^\d+$/.test(seg) || // Numeric ID
+      /^(proj|repo)-[a-z0-9-]+$/i.test(seg); // Legacy prefixed IDs
+
+    let label = seg;
+
+    if (isId) {
+      if (seg === projectId && project) {
+        label = project.name;
+      } else if (seg === repoId && repo) {
+        label = repo.fullName.split('/').pop() || repo.fullName || "Repository";
+      } else {
+        // Fallback for IDs when loading or not found
+        label = seg === projectId ? "Project" : seg === repoId ? "Repository" : (seg.slice(0, 8) + "...");
+      }
+    } else {
+      // Humanize normal segments
+      label = seg
+        .replace(/[-_]/g, " ")
+        .replace(/([a-z])([A-Z])/g, "$1 $2")
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+
     crumbs.push({ label, href: path });
   }
   return crumbs;

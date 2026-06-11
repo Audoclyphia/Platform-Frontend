@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { 
   Card, 
   CardContent, 
@@ -23,6 +24,7 @@ import {
   ReadmeVerbosity, 
   ReadmeTone, 
   ALL_README_SECTIONS,
+  CustomMarkdownConfig,
   UmlDiagramConfig,
   CommentsConfig,
   ChangelogConfig,
@@ -33,7 +35,7 @@ import {
   ApiOutputFormat
 } from "@/lib/config-defaults";
 import { cn } from "@/lib/utils";
-import { Plus, Trash2, Info, Sparkles, Wand2 } from "lucide-react";
+import { Plus, Trash2, Info, Sparkles, Wand2, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -51,47 +53,29 @@ export function ReadmeConfigPanel({
   value: ReadmeConfig, 
   onChange: (v: ReadmeConfig) => void 
 }) {
+  const [savedMarkdowns, setSavedMarkdowns] = useState<CustomMarkdownConfig[]>(value.custom_markdowns || []);
   const isManualMode = !!value.custom_markdowns;
 
   const toggleMode = (manual: boolean) => {
     if (manual) {
-      onChange({ ...value, custom_markdowns: [] });
+      onChange({ ...value, custom_markdowns: savedMarkdowns.length ? savedMarkdowns : [] });
     } else {
+      if (value.custom_markdowns) {
+        setSavedMarkdowns(value.custom_markdowns);
+      }
       const { custom_markdowns, ...rest } = value;
       onChange(rest);
     }
   };
 
+  const markdownsToRender = isManualMode ? (value.custom_markdowns || []) : savedMarkdowns;
+
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       <Card className="border-[var(--border)] bg-[var(--card)] shadow-sm">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0">
-          <div className="space-y-1">
-            <CardTitle className="text-xl">README Strategy</CardTitle>
-            <CardDescription>How the primary project documentation is generated.</CardDescription>
-          </div>
-          <div className="flex items-center gap-3 bg-[var(--muted)]/50 p-1 rounded-lg border border-[var(--border)]">
-            <button
-              type="button"
-              onClick={() => toggleMode(false)}
-              className={cn(
-                "px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center gap-2",
-                !isManualMode ? "bg-[var(--teal)] text-[var(--primary-foreground)] shadow-sm" : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Wand2 size={12} /> Autodetect
-            </button>
-            <button
-              type="button"
-              onClick={() => toggleMode(true)}
-              className={cn(
-                "px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center gap-2",
-                isManualMode ? "bg-[var(--teal)] text-[var(--primary-foreground)] shadow-sm" : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              Manual
-            </button>
-          </div>
+        <CardHeader>
+          <CardTitle className="text-xl">README Strategy</CardTitle>
+          <CardDescription>How the primary project documentation is generated.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-8 pt-4">
           
@@ -106,7 +90,7 @@ export function ReadmeConfigPanel({
                   return (
                     <Select value={a} onValueChange={(v) => v && onChange({ ...value, audience: v as ReadmeAudience })}>
                       <SelectTrigger className={selectTriggerClass}>
-                        <SelectValue className={selectValueClass} placeholder={audienceLabels[a]} />
+                        <SelectValue className={selectValueClass} displayValue={audienceLabels[a]} />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="users">End Users</SelectItem>
@@ -127,7 +111,7 @@ export function ReadmeConfigPanel({
                   return (
                     <Select value={g} onValueChange={(v) => v && onChange({ ...value, goal: v as ReadmeGoal })}>
                       <SelectTrigger className={selectTriggerClass}>
-                        <SelectValue className={selectValueClass} placeholder={goalLabels[g]} />
+                        <SelectValue className={selectValueClass} displayValue={goalLabels[g]} />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="get_started_fast">Get Started Fast</SelectItem>
@@ -153,7 +137,7 @@ export function ReadmeConfigPanel({
                     <div className="grid grid-cols-2 gap-4">
                       <Select value={t} onValueChange={(v) => v && onChange({ ...value, tone: v as ReadmeTone })}>
                         <SelectTrigger className={selectTriggerClass}>
-                          <SelectValue className={selectValueClass} placeholder={toneLabels[t]} />
+                          <SelectValue className={selectValueClass} displayValue={toneLabels[t]} />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="neutral">Neutral</SelectItem>
@@ -163,7 +147,7 @@ export function ReadmeConfigPanel({
                       </Select>
                       <Select value={vb} onValueChange={(v) => v && onChange({ ...value, verbosity: v as ReadmeVerbosity })}>
                         <SelectTrigger className={selectTriggerClass}>
-                          <SelectValue className={selectValueClass} placeholder={verbosityLabels[vb]} />
+                          <SelectValue className={selectValueClass} displayValue={verbosityLabels[vb]} />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="minimal">Minimal</SelectItem>
@@ -219,79 +203,120 @@ export function ReadmeConfigPanel({
             </div>
           </div>
 
-          {/* Manual mode: File Definitions */}
-          {isManualMode && (
-            <div className="pt-8 border-t border-[var(--border)] space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="font-serif text-lg">Custom Markdown Outputs</h3>
-                  <p className="text-xs text-muted-foreground">Explicitly define which files to generate.</p>
+          {/* Generation Mode Toggle */}
+          <div className="pt-6 border-t border-[var(--border)]/50">
+            <Label className="text-xs uppercase tracking-widest text-muted-foreground mb-3 block">Generation Mode</Label>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => toggleMode(false)}
+                className={cn(
+                  "flex items-center gap-3 px-4 py-3 rounded-xl border-2 transition-all duration-200 text-left",
+                  !isManualMode
+                    ? "border-[var(--teal)] bg-[var(--teal)]/8 text-[var(--teal)]"
+                    : "border-[var(--border)] bg-transparent text-muted-foreground hover:border-muted-foreground/30 hover:text-foreground"
+                )}
+              >
+                <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0", !isManualMode ? "bg-[var(--teal)]/15" : "bg-[var(--muted)]/50")}>
+                  <Wand2 size={15} />
                 </div>
-                <Button 
-                  type="button"
-                  variant="outline" 
-                  size="sm" 
-                  className="h-8 border-dashed"
-                  onClick={() => onChange({ 
-                    ...value, 
-                    custom_markdowns: [...(value.custom_markdowns || []), { path: "docs/NEW.md", title: "New Document" }] 
-                  })}
-                >
-                  <Plus size={14} className="mr-1" /> Add File
-                </Button>
-              </div>
+                <div>
+                  <p className="text-xs font-semibold leading-tight">Autodetect</p>
+                  <p className="text-[10px] text-muted-foreground leading-tight mt-0.5">AI decides what to generate</p>
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleMode(true)}
+                className={cn(
+                  "flex items-center gap-3 px-4 py-3 rounded-xl border-2 transition-all duration-200 text-left",
+                  isManualMode
+                    ? "border-[var(--teal)] bg-[var(--teal)]/8 text-[var(--teal)]"
+                    : "border-[var(--border)] bg-transparent text-muted-foreground hover:border-muted-foreground/30 hover:text-foreground"
+                )}
+              >
+                <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0", isManualMode ? "bg-[var(--teal)]/15" : "bg-[var(--muted)]/50")}>
+                  <Settings2 size={15} />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold leading-tight">Manual</p>
+                  <p className="text-[10px] text-muted-foreground leading-tight mt-0.5">Define each output file</p>
+                </div>
+              </button>
+            </div>
+          </div>
 
-              <div className="space-y-4">
-                {(value.custom_markdowns || []).map((file, idx) => (
-                  <div key={idx} className="p-4 rounded-xl border border-[var(--border)] bg-[var(--muted)]/10 flex flex-col gap-4 relative overflow-hidden">
-                    <button 
-                      type="button"
-                      onClick={() => {
-                        const next = [...(value.custom_markdowns || [])];
-                        next.splice(idx, 1);
-                        onChange({ ...value, custom_markdowns: next });
-                      }}
-                      className="absolute top-4 right-4 text-muted-foreground hover:text-red-500 transition-colors"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label className="text-[10px] uppercase font-mono">File Path</Label>
-                        <Input 
-                          value={file.path} 
-                          onChange={(e) => {
-                            const next = [...(value.custom_markdowns || [])];
-                            next[idx] = { ...file, path: e.target.value };
-                            onChange({ ...value, custom_markdowns: next });
-                          }}
-                          className="h-8 text-xs bg-[var(--card)]"
-                        />
-                      </div>
-                      <div className="space-y-2 pr-8">
-                        <Label className="text-[10px] uppercase font-mono">Display Title</Label>
-                        <Input 
-                          value={file.title} 
-                          onChange={(e) => {
-                            const next = [...(value.custom_markdowns || [])];
-                            next[idx] = { ...file, title: e.target.value };
-                            onChange({ ...value, custom_markdowns: next });
-                          }}
-                          className="h-8 text-xs bg-[var(--card)]"
-                        />
-                      </div>
+          {/* Manual mode: File Definitions */}
+          <div className={cn("pt-8 border-t border-[var(--border)] space-y-6 transition-all duration-300", !isManualMode && "opacity-50 pointer-events-none")}>
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-serif text-lg">Custom Markdown Outputs</h3>
+                <p className="text-xs text-muted-foreground">Explicitly define which files to generate.</p>
+              </div>
+              <Button 
+                type="button"
+                variant="outline" 
+                size="sm" 
+                className="h-8 border-dashed"
+                onClick={() => onChange({ 
+                  ...value, 
+                  custom_markdowns: [...(value.custom_markdowns || []), { path: "docs/NEW.md", title: "New Document" }] 
+                })}
+              >
+                <Plus size={14} className="mr-1" /> Add File
+              </Button>
+            </div>
+
+            <div className="space-y-4">
+              {markdownsToRender.map((file, idx) => (
+                <div key={idx} className="p-4 rounded-xl border border-[var(--border)] bg-[var(--muted)]/10 flex flex-col gap-4 relative overflow-hidden">
+                  <button 
+                    type="button"
+                    onClick={() => {
+                      const next = [...(value.custom_markdowns || [])];
+                      next.splice(idx, 1);
+                      onChange({ ...value, custom_markdowns: next });
+                    }}
+                    className="absolute top-4 right-4 text-muted-foreground hover:text-red-500 transition-colors"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] uppercase font-mono">File Path</Label>
+                      <Input 
+                        value={file.path} 
+                        onChange={(e) => {
+                          const next = [...(value.custom_markdowns || [])];
+                          next[idx] = { ...file, path: e.target.value };
+                          onChange({ ...value, custom_markdowns: next });
+                        }}
+                        className="h-8 text-xs bg-[var(--card)]"
+                      />
+                    </div>
+                    <div className="space-y-2 pr-8">
+                      <Label className="text-[10px] uppercase font-mono">Display Title</Label>
+                      <Input 
+                        value={file.title || ""} 
+                        onChange={(e) => {
+                          const next = [...(value.custom_markdowns || [])];
+                          next[idx] = { ...file, title: e.target.value };
+                          onChange({ ...value, custom_markdowns: next });
+                        }}
+                        className="h-8 text-xs bg-[var(--card)]"
+                      />
                     </div>
                   </div>
-                ))}
-                {value.custom_markdowns?.length === 0 && (
-                  <div className="text-center py-12 border border-dashed rounded-xl border-[var(--border)] text-muted-foreground text-sm">
-                    No custom files defined. Add one to begin manual configuration.
-                  </div>
-                )}
-              </div>
+                </div>
+              ))}
+              {markdownsToRender.length === 0 && (
+                <div className="text-center py-12 border border-dashed rounded-xl border-[var(--border)] text-muted-foreground text-sm">
+                  No custom files defined. Add one to begin manual configuration.
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </CardContent>
       </Card>
     </div>
@@ -476,7 +501,7 @@ export function CommentsConfigPanel({
               return (
                 <Select value={cs} onValueChange={(v) => v && onChange({ ...value, comment_style: v as CommentStyle })}>
                   <SelectTrigger className={selectTriggerClass}>
-                    <SelectValue className={selectValueClass} placeholder={styleLabels[cs]} />
+                    <SelectValue className={selectValueClass} displayValue={styleLabels[cs]} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="auto">Auto (Language Default)</SelectItem>
@@ -496,7 +521,7 @@ export function CommentsConfigPanel({
               return (
                 <Select value={cv} onValueChange={(v) => v && onChange({ ...value, verbosity: v as CommentVerbosity })}>
                   <SelectTrigger className={selectTriggerClass}>
-                    <SelectValue className={selectValueClass} placeholder={verbLabels[cv]} />
+                    <SelectValue className={selectValueClass} displayValue={verbLabels[cv]} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="minimal">Minimal (Essentials Only)</SelectItem>
@@ -548,7 +573,7 @@ export function ChangelogConfigPanel({
           return (
             <Select value={fs} onValueChange={(v) => v && onChange({ ...value, format_style: v as ChangelogFormat })}>
               <SelectTrigger className="w-full max-w-sm min-w-0 bg-[var(--muted)]/30 border-[var(--border)]">
-                <SelectValue className={selectValueClass} placeholder={fmtLabels[fs]} />
+                <SelectValue className={selectValueClass} displayValue={fmtLabels[fs]} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="keepachangelog">Keep a Changelog</SelectItem>
@@ -596,7 +621,7 @@ export function ApiConfigPanel({
           return (
             <Select value={of_} onValueChange={(v) => v && onChange({ ...value, output_format: v as ApiOutputFormat })}>
               <SelectTrigger className="w-full max-w-sm min-w-0 bg-[var(--muted)]/30 border-[var(--border)]">
-                <SelectValue className={selectValueClass} placeholder={fmtLabels[of_]} />
+                <SelectValue className={selectValueClass} displayValue={fmtLabels[of_]} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="openapi_yaml">OpenAPI (YAML)</SelectItem>
