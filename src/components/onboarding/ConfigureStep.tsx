@@ -107,7 +107,7 @@ export function ConfigureStep({ pendingProjectData, installationId, onComplete, 
       // 2. Apply local configs (or defaults if missing)
       if (project.repositories && project.repositories.length > 0) {
         const promises = project.repositories.map((repo) => {
-          const configToApply = configs[repo.github_repo_id] || CONFIG_DEFAULTS;
+          const configToApply = configs[repo.githubRepoId] || CONFIG_DEFAULTS;
           return apiFetch<DocumentationConfig>(
             `/projects/${project.id}/repos/${repo.id}/config`,
             {
