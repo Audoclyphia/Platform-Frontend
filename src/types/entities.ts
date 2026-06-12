@@ -95,6 +95,7 @@ export interface AvailableRepo {
 export interface AddRepositoryBody {
   githubRepoId: number;
   installationId: number;
+  fullName: string;
 }
 
 // ── Documentation ─────────────────────────────

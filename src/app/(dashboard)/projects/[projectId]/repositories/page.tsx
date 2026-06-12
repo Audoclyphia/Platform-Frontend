@@ -252,10 +252,17 @@ function AddRepositoryForm({ projectId, onSuccess }: { projectId: string; onSucc
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!installationId || !selectedRepoId) return;
-    
+
+    const selectedRepo = allRepos?.find(r => r.githubRepoId.toString() === selectedRepoId);
+    if (!selectedRepo?.fullName) {
+      console.error("Selected repository missing fullName");
+      return;
+    }
+
     addRepo({
       githubRepoId: parseInt(selectedRepoId, 10),
       installationId: parseInt(installationId, 10),
+      fullName: selectedRepo.fullName,
     }, {
       onSuccess: () => {
         onSuccess();
