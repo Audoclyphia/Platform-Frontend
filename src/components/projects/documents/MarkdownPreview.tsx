@@ -96,8 +96,11 @@ const components: Components = {
     const match = /language-(\w+)/.exec(className || "");
     const language = match ? match[1] : "";
     const codeStr = String(children).replace(/\n$/, "");
-
-    if (!inline && language === "mermaid") {
+    
+    // Force inline treatment for code without language (single backticks)
+    const isInline = !language || inline;
+    
+    if (!isInline && language === "mermaid") {
       return (
         <div className="my-6">
           <div className="flex items-center justify-between px-4 py-1.5 bg-[#1a1a1a] border-t border-l border-r border-[var(--border)] rounded-t-xl">
@@ -113,7 +116,7 @@ const components: Components = {
       );
     }
 
-    if (!inline && language) {
+    if (!isInline && language) {
       return (
         <div className="my-4 rounded-xl overflow-hidden border border-[var(--border)]">
           <div className="flex items-center justify-between px-4 py-1.5 bg-[#1a1a1a] border-b border-[var(--border)]">
@@ -139,7 +142,7 @@ const components: Components = {
       );
     }
 
-    if (!inline) {
+    if (!isInline) {
       return (
         <p className="font-mono text-xs bg-[#1e1e1e] rounded-xl p-4 my-4 overflow-auto border border-[var(--border)]">
           <code className={className} {...props}>
@@ -150,7 +153,10 @@ const components: Components = {
     }
 
     return (
-      <code className="font-mono text-[0.82em] text-[var(--teal)] bg-[var(--teal)]/10 border border-[var(--teal)]/20 px-1.5 py-0.5 rounded-md" {...props}>
+      <code 
+        className="font-mono text-[0.82em] text-[var(--teal)] bg-[var(--teal)]/10 border border-[var(--teal)]/20 px-1.5 py-0.5 rounded-md" 
+        {...props}
+      >
         {children}
       </code>
     );

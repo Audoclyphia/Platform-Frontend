@@ -33,6 +33,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
           "transition-all duration-250 ease-[cubic-bezier(0.4,0,0.2,1)]"
         )}
       >
+        {/* Header */}
         <DashboardHeader />
 
         {/* Page content */}
@@ -40,7 +41,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
           id="main-content"
           className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-6"
         >
-          <div className="mx-auto max-w-7xl h-full flex flex-col">
+          <div className="mx-auto max-w-7xl">
             {children}
           </div>
         </main>

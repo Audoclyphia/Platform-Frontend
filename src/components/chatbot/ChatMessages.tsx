@@ -133,7 +133,7 @@ export function ChatMessages({
                         const value = String(children).replace(/\n$/, "");
 
                         if (!language) {
-                          return <code className={className}>{children}</code>;
+                          return <code className="inline font-mono text-[0.82em] text-[var(--teal)] bg-[var(--teal)]/10 border border-[var(--teal)]/20 px-1.5 py-0.5 rounded-md">{children}</code>;
                         }
 
                         return (
@@ -216,7 +216,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
                     const value = String(children).replace(/\n$/, "");
 
                     if (!language) {
-                      return <code className={className}>{children}</code>;
+                      return <code className="inline font-mono text-[0.82em] text-[var(--teal)] bg-[var(--teal)]/10 border border-[var(--teal)]/20 px-1.5 py-0.5 rounded-md">{children}</code>;
                     }
 
                     return (

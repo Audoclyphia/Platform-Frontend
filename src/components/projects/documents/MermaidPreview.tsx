@@ -86,13 +86,16 @@ export function MermaidPreview({ content }: MermaidPreviewProps) {
 
         if (!cancelled && containerRef.current) {
           containerRef.current.innerHTML = svg;
-          // Make SVG responsive
+          // Make SVG responsive and take natural height
           const svgEl = containerRef.current.querySelector("svg");
           if (svgEl) {
             svgEl.style.maxWidth = "100%";
             svgEl.style.height = "auto";
             svgEl.style.display = "block";
-            svgEl.style.margin = "auto";
+            svgEl.style.margin = "0 auto";
+            // Remove any fixed height constraints from the SVG
+            svgEl.removeAttribute("height");
+            svgEl.removeAttribute("width");
           }
           setStatus("rendered");
         }
@@ -170,7 +173,7 @@ export function MermaidPreview({ content }: MermaidPreviewProps) {
 
       {/* Diagram canvas */}
       <div className="relative rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-auto"
-           style={{ minHeight: "300px", maxHeight: "calc(100vh - 340px)" }}>
+           style={{ minHeight: "300px" }}>
         {status === "loading" && (
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="flex flex-col items-center gap-3">

@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import {
   FileText, GitBranch, ChevronDown, ChevronRight,
   BookOpen, Code2, Share2, Clock, Hash, ArrowLeft,
-  Loader2, FolderOpen, Search, X, AlertCircle
+  Loader2, FolderOpen, Search, X, AlertCircle, Maximize2, Minimize2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
@@ -174,9 +174,10 @@ function RepoSection({
 }
 
 // ── Document metadata header ─────────────────────────────────────────────────
-function DocMetaBar({ doc, repo }: { doc: GeneratedDocument; repo: string }) {
+function DocMetaBar({ doc, repo, isFullscreen, toggleFullscreen }: { doc: GeneratedDocument; repo: string; isFullscreen: boolean; toggleFullscreen: () => void }) {
   const meta = getDocMeta(doc.filePath);
   const Icon = meta.icon;
+  
   return (
     <div className="flex flex-wrap items-center gap-3 px-5 py-3 border-b border-[var(--border)] bg-[var(--card)] flex-shrink-0">
       <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -197,6 +198,14 @@ function DocMetaBar({ doc, repo }: { doc: GeneratedDocument; repo: string }) {
             Generated {formatDistanceToNow(new Date(doc.generatedAt), { addSuffix: true })}
           </span>
         )}
+        <button
+          onClick={toggleFullscreen}
+          className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-[var(--muted)] transition-all duration-200"
+          aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+          title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+        >
+          {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+        </button>
       </div>
     </div>
   );
@@ -232,6 +241,7 @@ export function DocumentsExplorer({ groups, isAnyLoading, totalCount }: Document
   const [selectedDoc, setSelectedDoc] = useState<GeneratedDocument | null>(null);
   const [filter, setFilter] = useState("");
   const [mobileView, setMobileView] = useState<"tree" | "preview">("tree");
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Fetch full document details (with content) when a document is selected
   const { 
@@ -265,7 +275,10 @@ export function DocumentsExplorer({ groups, isAnyLoading, totalCount }: Document
   const filterLower = filter.toLowerCase();
 
   return (
-    <div className="flex h-[calc(100vh-220px)] min-h-[500px] gap-0 rounded-xl border border-[var(--border)] overflow-hidden bg-[var(--background)]">
+    <div className={cn(
+      "flex h-[calc(100vh-220px)] min-h-[500px] gap-0 rounded-xl border border-[var(--border)] overflow-hidden bg-[var(--background)]",
+      isFullscreen && "fixed inset-0 z-50 w-full h-full rounded-none border-none"
+    )}>
       {/* ── Left tree panel ────────────────────────────────────────────────── */}
       <aside
         className={cn(
@@ -350,7 +363,7 @@ export function DocumentsExplorer({ groups, isAnyLoading, totalCount }: Document
             </div>
 
             {/* Meta bar */}
-            <DocMetaBar doc={activeDoc!} repo={selectedRepo} />
+            <DocMetaBar doc={activeDoc!} repo={selectedRepo} isFullscreen={isFullscreen} toggleFullscreen={() => setIsFullscreen(!isFullscreen)} />
 
             {/* Content */}
             <div className="flex-1 overflow-y-auto p-0 bg-[var(--background)]">
@@ -373,7 +386,7 @@ export function DocumentsExplorer({ groups, isAnyLoading, totalCount }: Document
                   </div>
                 </div>
               ) : activeDoc ? (
-                <div className="p-6">
+                <div className={cn(isFullscreen ? "p-8 h-full" : "p-6")}>
                   <DocumentPreview doc={activeDoc} />
                 </div>
               ) : null}

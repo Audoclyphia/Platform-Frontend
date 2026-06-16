@@ -23,7 +23,7 @@ const DEMO_CODE = `# Audoclyphia detected 3 repos in "acme-org"
 [████████████████████] 100% auth-service
   ↳ README.md        ✓ updated
   ↳ inline-comments  ✓ 47 added
-  ↳ uml/sequence.svg ✓ generated
+  ↳ uml/sequence.mmd ✓ generated
 
 [████████████████████] 100% frontend
   ↳ README.md        ✓ updated

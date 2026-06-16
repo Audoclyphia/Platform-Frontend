@@ -216,6 +216,10 @@
     font-feature-settings: "calt" 1;
   }
 
+  code {
+    display: inline !important;
+  }
+
   /* Focus rings — always visible */
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -295,6 +299,7 @@
 }
 
 .chat-markdown code {
+  display: inline;
   background: rgba(191, 173, 147, 0.12);
   border: 1px solid rgba(191, 173, 147, 0.2);
   border-radius: 0.35rem;

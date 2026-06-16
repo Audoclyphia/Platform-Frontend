@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audoclyphia Presentation - Graduation Project 2026</title>
+    
+    <!-- Google Fonts Pairing: Instrument Serif (Editorial/Elegant) + Outfit (Sleek/Modern) + JetBrains Mono (Technical) -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
+    </style>
+
+    <style>
+        /* ===========================================
+           DESIGN TOKENS — AUDOCLYPHIA BRAND ENGINE
+           =========================================== */
+        :root {
+            /* Colors */
+            --background: #1A1817;         /* Obsidian warm black */
+            --foreground: #FFFAF2;         /* Warm cream text */
+            --primary: #0ABEB4;            /* Vibrant teal (knowledge graphs) */
+            --primary-glow: rgba(10, 190, 180, 0.25);
+            --accent: #E8A84C;             /* Golden ember (warmth & action) */
+            --accent-glow: rgba(232, 168, 76, 0.3);
+            --muted: #2A2623;              /* Charcoal gray */
+            --muted-foreground: #BFAD93;   /* Papyrus-toned muted text */
+            --border: rgba(191, 173, 147, 0.18);
+            
+            /* Responsive Sizing Scales (clamp) */
+            --title-size: clamp(2.2rem, 6vw, 4.5rem);
+            --h2-size: clamp(1.8rem, 4vw, 3rem);
+            --h3-size: clamp(1.2rem, 2.5vw, 1.8rem);
+            --body-size: clamp(0.9rem, 1.6vw, 1.15rem);
+            --small-size: clamp(0.7rem, 1.2vw, 0.9rem);
+            
+            --slide-padding: clamp(1.5rem, 5vw, 5rem);
+            --content-gap: clamp(1rem, 2.5vw, 2.5rem);
+            --element-gap: clamp(0.5rem, 1.5vw, 1.5rem);
+            
+            /* Durations and Easings */
+            --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+            --duration-panel: 300ms;
+            --duration-appear: 500ms;
+        }
+
+        /* ===========================================
+           VIEWPORT FITTING & RESET
+           =========================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background-color: var(--background);
+            color: var(--foreground);
+            font-family: 'Outfit', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Dotted Paper Texture Overlay */
+        .texture-paper {
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='4' fill='none'/%3E%3Ccircle cx='1' cy='1' r='0.5' fill='%23BFAD93' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Custom Ambient Background Glows */
+        .ambient-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--primary-glow) 0%, rgba(26,24,23,0) 70%);
+            filter: blur(80px);
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.5;
+        }
+
+        .ambient-glow-1 { top: -200px; left: -200px; }
+        .ambient-glow-2 { bottom: -200px; right: -200px; background: radial-gradient(circle, var(--accent-glow) 0%, rgba(26,24,23,0) 70%); }
+
+        /* Slide Container */
+        .slides-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: var(--slide-padding);
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.98) translateY(10px);
+            transition: opacity var(--duration-appear) var(--ease-standard), 
+                        transform var(--duration-appear) var(--ease-standard);
+            z-index: 2;
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1) translateY(0);
+            z-index: 5;
+        }
+
+        .slide-content {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: var(--content-gap);
+            z-index: 15;
+        }
+
+        /* ===========================================
+           TYPOGRAPHY & BRAND ELEMENTS
+           =========================================== */
+        h1, h2, h3 {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-weight: 400;
+            line-height: 1.15;
+            letter-spacing: -0.01em;
+        }
+
+        h1 {
+            font-size: var(--title-size);
+        }
+
+        h2 {
+            font-size: var(--h2-size);
+        }
+
+        h3 {
+            font-size: var(--h3-size);
+            color: var(--accent);
+        }
+
+        p, li {
+            font-size: var(--body-size);
+            line-height: 1.6;
+            color: var(--foreground);
+        }
+
+        .text-gradient-brand {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: inline-block;
+        }
+
+        .meta-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: var(--small-size);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--primary);
+        }
+
+        /* ===========================================
+           UI COMPONENTS & LAYOUTS
+           =========================================== */
+        .glass-card {
+            background: rgba(32, 30, 27, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: var(--element-gap);
+            transition: border-color var(--duration-panel) var(--ease-standard), 
+                        box-shadow var(--duration-panel) var(--ease-standard);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(10, 190, 180, 0.4);
+            box-shadow: 0 0 20px rgba(10, 190, 180, 0.1);
+        }
+
+        /* Two Column Panel Layout */
+        .split-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: var(--content-gap);
+            align-items: center;
+        }
+
+        /* Feature Card Grid Layout */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--element-gap);
+        }
+
+        /* Step Card Pipeline Layout */
+        .pipeline-layout {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--element-gap);
+        }
+
+        .step-card {
+            position: relative;
+        }
+
+        .step-num {
+            font-family: 'Instrument Serif', serif;
+            font-size: 2.5rem;
+            color: var(--accent);
+            opacity: 0.8;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Stat/Metric Layouts */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--content-gap);
+        }
+
+        .metric-card {
+            text-align: center;
+            padding: 2rem 1.5rem;
+            position: relative;
+        }
+
+        .metric-value {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(3.5rem, 8vw, 6rem);
+            line-height: 1;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .metric-label {
+            font-size: var(--body-size);
+            color: var(--muted-foreground);
+        }
+
+        /* Code/UML Container */
+        .code-container {
+            font-family: 'JetBrains Mono', monospace;
+            background: #121110;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            font-size: clamp(0.75rem, 1.2vw, 0.95rem);
+            color: #E2E8F0;
+            overflow-x: auto;
+            max-height: 380px;
+        }
+
+        .comment { color: #718096; }
+        .keyword { color: #F6AD55; }
+        .string { color: #68D391; }
+        .function { color: #63B3ED; }
+
+        /* Bullets */
+        ul {
+            list-style: none;
+        }
+
+        li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.8rem;
+        }
+
+        li::before {
+            content: "—";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+
+        /* ===========================================
+           DECORATIVE GRAPHICS & LOGOS
+           =========================================== */
+        .logo-row {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .logo-box {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            color: var(--muted-foreground);
+            background: rgba(42, 38, 35, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-box.accent-box {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* ===========================================
+           NAVIGATION CONTROLS BAR
+           =========================================== */
+        .nav-controls {
+            position: absolute;
+            bottom: 2rem;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 var(--slide-padding);
+            z-index: 100;
+        }
+
+        .nav-dots {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 250, 242, 0.25);
+            cursor: pointer;
+            transition: background var(--duration-panel) var(--ease-standard), 
+                        transform var(--duration-panel) var(--ease-standard);
+        }
+
+        .nav-dot.active {
+            background: var(--primary);
+            transform: scale(1.3);
+            box-shadow: 0 0 8px var(--primary);
+        }
+
+        .keyboard-hint {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: var(--small-size);
+            color: var(--muted-foreground);
+            opacity: 0.6;
+        }
+
+        .progress-bar-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 250, 242, 0.05);
+            z-index: 101;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+            transition: width var(--duration-panel) var(--ease-standard);
+        }
+
+        /* ===========================================
+           ANIMATIONS & EFFECTS
+           =========================================== */
+        @keyframes float-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide.active .animate-float {
+            animation: float-up var(--duration-appear) var(--ease-standard) forwards;
+        }
+
+        .delay-1 { animation-delay: 100ms; }
+        .delay-2 { animation-delay: 200ms; }
+        .delay-3 { animation-delay: 300ms; }
+        .delay-4 { animation-delay: 400ms; }
+
+        @media (max-height: 700px) {
+            :root {
+                --slide-padding: 2rem;
+                --content-gap: 1.5rem;
+                --element-gap: 1rem;
+            }
+            .code-container {
+                max-height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Dotted Paper Texture Overlay -->
+    <div class="texture-paper"></div>
+
+    <!-- Background Glow Blobs -->
+    <div class="ambient-glow ambient-glow-1"></div>
+    <div class="ambient-glow ambient-glow-2"></div>
+
+    <!-- Presentation Viewport -->
+    <div class="slides-container" id="slides-container">
+
+        <!-- ───────────────────────────────────────────
+             SLIDE 1: TITLE & SUPERVISION (Title Layout)
+             ─────────────────────────────────────────── -->
+        <section class="slide active">
+            <div class="slide-content" style="text-align: center; align-items: center;">
+                <div class="meta-label animate-float">Graduation Project — Final Discussion</div>
+                
+                <h1 class="animate-float delay-1">
+                    <span class="text-gradient-brand">Audoclyphia</span>
+                </h1>
+                
+                <h2 style="max-width: 800px; margin-top: -0.5rem;" class="animate-float delay-2">
+                    AI-Powered Automation of Software Documentation Using Knowledge Graphs
+                </h2>
+
+                <p style="color: var(--muted-foreground); max-width: 700px;" class="animate-float delay-3">
+                    A multi-agent, event-driven orchestration system for real-time synchronization of cross-repository software codebases.
+                </p>
+
+                <!-- Project Context Metadata -->
+                <div class="glass-card animate-float delay-4" style="width: 100%; max-width: 900px; padding: 1.5rem; margin-top: 1rem; border-color: rgba(232, 168, 76, 0.2);">
+                    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem; text-align: left;">
+                        <div>
+                            <div class="meta-label" style="font-size: 0.75rem; margin-bottom: 0.5rem; color: var(--accent);">Supervision</div>
+                            <p style="font-size: 0.95rem; line-height: 1.5;">
+                                <strong>Academic Supervisor:</strong> Prof. Mohammad El-Ramly (FCAI-CU)<br>
+                                <strong>Industrial Partners (Siemens):</strong> Eng. Mahmoud Ibrahim, Eng. Omar Hesham
+                            </p>
+                        </div>
+                        <div>
+                            <div class="meta-label" style="font-size: 0.75rem; margin-bottom: 0.5rem; color: var(--primary);">Graduating Team</div>
+                            <p style="font-size: 0.9rem; line-height: 1.5; color: var(--muted-foreground);">
+                                Daniel Sameh, Abanob Essam, Marcelino Maximos, Youssef Ehab, Daniel Raafat
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Logistics / Institution Logos Rows -->
+                <div class="logo-row animate-float delay-4" style="margin-top: 1.5rem;">
+                    <div class="logo-box">Cairo University</div>
+                    <div class="logo-box">FCAI-CU</div>
+                    <div class="logo-box accent-box">★ SIEMENS (Sponsored)</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ───────────────────────────────────────────
+             SLIDE 2: AGENDA (Split Grid Layout)
+             ─────────────────────────────────────────── -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="meta-label animate-float">Roadmap</div>
+                <h2 class="animate-float delay-1">Discussion Agenda</h2>
+                
+                <div class="split-layout" style="margin-top: 1rem;">
+                    <div class="glass-card animate-float delay-2" style="padding: 2.5rem; text-align: center; border-color: var(--primary-glow);">
+                        <div class="step-num" style="font-size: 5rem; margin-bottom: 1rem;">06</div>
+                        <div class="meta-label" style="margin-bottom: 0.5rem;">Core Sections</div>
+                        <p style="font-size: 1.1rem; color: var(--muted-foreground);">Mapping the architecture from indexing pipeline to evaluation metrics.</p>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 0.8rem;" class="animate-float delay-3">
+                        <div class="glass-card" style="padding: 0.8rem 1.5rem; display: flex; align-items: center; gap: 1.5rem;">
+                            <span style="font-family: 'Instrument Serif'; font-size: 1.8rem; color: var(--accent);">01</span>
+                            <div>
+                                <strong style="font-size: 1.1rem;">Problem Statement & Motivation</strong>
+                                <p style="font-size: 0.85rem; color: var(--muted-foreground);">The documentation decay trap and cross-repository gaps.</p>
+                            </div>
+                        </div>
+                        <div class="glass-card" style="padding: 0.8rem 1.5rem; display: flex; align-items: center; gap: 1.5rem;">
+                            <span style="font-family: 'Instrument Serif'; font-size: 1.8rem; color: var(--accent);">02</span>
+                            <div>
+                                <strong style="font-size: 1.1rem;">Proposed Architecture</strong>
+                                <p style="font-size: 0.85rem; color: var(--muted-foreground);">Event-driven microservices orchestration wired via RabbitMQ.</p>
+                            </div>
+                        </div>
+                        <div class="glass-card" style="padding: 0.8rem 1.5rem; display: flex; align-items: center; gap: 1.5rem;">
+                            <span style="font-family: 'Instrument Serif'; font-size: 1.8rem; color: var(--accent);">03</span>
+                            <div>
+                                <strong style="font-size: 1.1rem;">The Indexing Pipeline & MRKG</strong>
+                                <p style="font-size: 0.85rem; color: var(--muted-foreground);">Constructing the unified Neo4j Multi-Repository Knowledge Graph.</p>
+                            </div>
+                        </div>
+                        <div class="glass-card" style="padding: 0.8rem 1.5rem; display: flex; align-items: center; gap: 1.5rem;">
+                            <span style="font-family: 'Instrument Serif'; font-size: 1.8rem; color: var(--accent);">04</span>
+                            <div>
+                                <strong style="font-size: 1.1rem;">Multi-Agent Service & LangGraph</strong>
+                                <p style="font-size: 0.85rem; color: var(--muted-foreground);">Orchestrated specialized agent cohorts with dynamic self-correction.</p>
+                            </div>
+                        </div>
+                        <div class="glass-card" style="padding: 0.8rem 1.5rem; display: flex; align-items: center; gap: 1.5rem;">
+                            <span style="font-family: 'Instrument Serif'; font-size: 1.8rem; color: var(--accent);">05</span>
+                            <div>
+                                <strong style="font-size: 1.1rem;">Empirical Evaluation & Results</strong>
+                                <p style="font-size: 0.85rem; color: var(--muted-foreground);">Deterministic scoring metrics, RAGAS evaluations, and user studies.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ───────────────────────────────────────────
+             SLIDE 3: PROBLEM STATEMENT & MOTIVATION (Stats & Split Layout)
+             ─────────────────────────────────────────── -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="meta-label animate-float">Context & Motivation</div>
+                <h2 class="animate-float delay-1">The Documentation Decay Trap</h2>
+
+                <div class="split-layout" style="margin-top: 1rem;">
+                    <!-- Key Statistics Column -->
+                    <div style="display: flex; flex-direction: column; gap: var(--element-gap);" class="animate-float delay-2">
+                        <div class="glass-card" style="display: flex; gap: 1.5rem; align-items: center; padding: 1.5rem;">
+                            <div style="font-family: 'Instrument Serif'; font-size: 3.5rem; color: var(--accent); font-style: italic;">78%</div>
+                            <div>
+                                <p style="font-size: 0.95rem; line-height: 1.4;">
+                                    <strong>Documentation Debt:</strong> Developers report struggling with outdated documentation as their top challenge.
+                                </p>
+                                <span style="font-size: 0.75rem; color: var(--muted-foreground); font-family: 'JetBrains Mono';">Stack Overflow Survey 2024</span>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card" style="display: flex; gap: 1.5rem; align-items: center; padding: 1.5rem;">
+                            <div style="font-family: 'Instrument Serif'; font-size: 3.5rem; color: var(--primary); font-style: italic;">4.5h</div>
+                            <div>
+                                <p style="font-size: 0.95rem; line-height: 1.4;">
+                                    <strong>Comprehension Loss:</strong> Lost per engineer every single week searching for accurate system specifications.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Narrative Column -->
+                    <div class="glass-card animate-float delay-3" style="padding: 2.5rem; border-color: rgba(232, 168, 76, 0.15);">
+                        <h3 style="margin-bottom: 1rem;">Why Existing Tools Fail</h3>
+                        <ul>
+                            <li><strong>Snapshot Mentality:</strong> Current AI assistants suggest inline comments or generate summaries, but create stagnant files that decay immediately.</li>
+                            <li><strong>Single Repository Isolation:</strong> Microservice interdependencies are invisible to single-repo scanners, causing silent documentation mismatch.</li>
+                            <li><strong>No Feedback Loop:</strong> Knowledge generated by LLMs is isolated, ignoring human correction feedback from pull request edits.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ───────────────────────────────────────────
+             SLIDE 4: PROPOSED ARCHITECTURE (3-Column Flow Layout)
+             ─────────────────────────────────────────── -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="meta-label animate-float">System Design</div>
+                <h2 class="animate-float delay-1">Audoclyphia Platform Architecture</h2>
+
+                <div class="grid-layout animate-float delay-2" style="margin-top: 1rem;">
+                    <!-- Column 1: Git & Frontend -->
+                    <div class="glass-card" style="position: relative;">
+                        <span class="meta-label" style="color: var(--accent); font-size: 0.75rem;">01 / Integration Layer</span>
+                        <h3 style="font-family: 'Outfit'; font-weight: 600; font-size: 1.3rem; margin: 0.5rem 0;">GitHub App & Gateway</h3>
+                        <p style="font-size: 0.9rem; color: var(--muted-foreground); margin-bottom: 1rem;">
+                            Intercepts repository updates and commit events via secure Webhooks. Coordinates with PostgreSQL database for developer workspace metadata.
+                        </p>
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--accent);">
+                            Stack: Next.js, Express, Postgres
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Indexing pipeline -->
+                    <div class="glass-card" style="position: relative; border-color: rgba(10, 190, 180, 0.3);">
+                        <span class="meta-label" style="color: var(--primary); font-size: 0.75rem;">02 / Semantic Layer</span>
+                        <h3 style="font-family: 'Outfit'; font-weight: 600; font-size: 1.3rem; margin: 0.5rem 0;">Indexing Pipeline</h3>
+                        <p style="font-size: 0.9rem; color: var(--muted-foreground); margin-bottom: 1rem;">
+                            Parses codebase syntax trees incrementally, detects logical modules via graph community algorithms, and structures a unified Knowledge Graph.
+                        </p>
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--primary);">
+                            Database: Neo4j (MRKG), all-mpnet-base
+                        </div>
+                    </div>
+
+                    <!-- Column 3: Agents -->
+                    <div class="glass-card" style="position: relative;">
+                        <span class="meta-label" style="color: var(--accent); font-size: 0.75rem;">03 / Execution Layer</span>
+                        <h3 style="font-family: 'Outfit'; font-weight: 600; font-size: 1.3rem; margin: 0.5rem 0;">Multi-Agent Orchestrator</h3>
+                        <p style="font-size: 0.9rem; color: var(--muted-foreground); margin-bottom: 1rem;">
+                            Invokes parallel specialized agents (UML, Readme, API) using LangGraph state flows. Publishes results directly back to GitHub as Pull Requests.
+                        </p>
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--accent);">
+                            Graph Engine: LangGraph, LangMem
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card animate-float delay-3" style="text-align: center; padding: 1rem; border-style: dashed;">
+                    <p style="font-size: 0.9rem; font-family: 'JetBrains Mono', monospace; color: var(--muted-foreground);">
+                        ⚡ Async Messaging: Node & Python microservices communicating via <strong>RabbitMQ Message Queue Broker</strong>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ───────────────────────────────────────────
+             SLIDE 5: THE INDEXING PIPELINE (Pipeline Steps Layout)
+             ─────────────────────────────────────────── -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="meta-label animate-float">Data Ingestion</div>
+                <h2 class="animate-float delay-1">Constructing the Multi-Repository Graph (MRKG)</h2>
+
+                <div class="pipeline-layout animate-float delay-2" style="margin-top: 1rem;">
+                    <!-- Step 1 -->
+                    <div class="glass-card step-card">
+                        <div class="step-num">I</div>
+                        <h4 style="font-size: 1.15rem; margin-bottom: 0.5rem;">File Triage & Parsing</h4>
+                        <p style="font-size: 0.85rem; color: var(--muted-foreground);">
+                            Uses language-aware tree-sitter parsers to extract AST nodes representing files, classes, and function declarations.
+                        </p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="glass-card step-card">
+                        <div class="step-num">II</div>
+                        <h4 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Incremental Hashing</h4>
+                        <p style="font-size: 0.85rem; color: var(--muted-foreground);">
+                            Computes code-level hashes to detect added, modified, or deleted files, updating graph relationships without reprocessing unchanged elements.
+                        </p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="glass-card step-card">
+                        <div class="step-num">III</div>
+                        <h4 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Semantic Enrichment</h4>
+                        <p style="font-size: 0.85rem; color: var(--muted-foreground);">
+                            Groups code blocks, triggers lightweight LLM summary validation, and computes 768-dimensional dense vector embeddings for direct search.
+                        </p>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="glass-card step-card" style="border-color: var(--primary-glow);">
+                        <div class="step-num" style="color: var(--primary);">IV</div>
+                        <h4 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Module Clustering</h4>
+                        <p style="font-size: 0.85rem; color: var(--muted-foreground);">
+                            Executes the Louvain Community Discovery algorithm to partition code elements into high-level functional clusters dynamically.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ───────────────────────────────────────────
+             SLIDE 6: CROSS-REPOSITORY DEPENDENCY LINKING (Algorithm Layout)
+             ─────────────────────────────────────────── -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="meta-label animate-float">Cross-Repo Integration</div>
+                <h2 class="animate-float delay-1">Resolving Inter-Service Contracts</h2>
+                
+                <div class="split-layout" style="margin-top: 1rem;">
+                    <div class="glass-card animate-float delay-2" style="padding: 2rem;">
+                        <h3 style="margin-bottom: 1rem;">Mapping Hidden Borders</h3>
+                        <p style="font-size: 0.95rem; margin-bottom: 1.2rem; line-height: 1.5;">
+                            In a distributed microservice ecosystem, codebase boundaries split call stacks. Audoclyphia links these elements semantically without demanding brute-force matching:
+                        </p>
+                        <ul>
+                            <li><strong>Signal Classification:</strong> LLMs flag communication candidates as <code>outbound_calls</code> (clients/consumers) and <code>inbound_contracts</code> (endpoints/routes).</li>
+                            <li><strong>Vector Prefiltering:</strong> Pairwise cosine similarity is evaluated at scale, applying a threshold criteria ($t \geq 0.7$).</li>
+                            <li><strong>Strict LLM Verification:</strong> High-confidence candidates are evaluated by an LLM-as-a-judge to establish directed integration edges in Neo4j.</li>
+                        </ul>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: var(--element-gap);" class="animate-float delay-3">
+                        <div class="glass-card" style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; background: #121110;">
+                            <div style="color: var(--primary); margin-bottom: 0.5rem;">// Neo4j Cross-Repo Edge Insertion</div>
+                            MATCH (s:Method {is_cross_repo_candidate: true})<br>
+                            WHERE s.outbound_calls IS NOT NULL<br>
+                            MATCH (d:Endpoint {is_cross_repo_candidate: true})<br>
+                            WHERE d.inbound_contracts IS NOT NULL<br>
+                            <span style="color: var(--accent);">// Vector pre-filter & LLM-validate logic</span><br>
+                            CREATE (s)-[r:CALLS_EXTERNAL {confidence: 0.89, evidence: "Matched route /api/v1/sync"}]->(d)
+                        </div>
+                        <div class="glass-card" style="text-align: center; border-color: var(--accent);">
+                            <span class="meta-label" style="color: var(--accent);">Distinguishing Capability</span>
+                            <p style="font-size: 0.95rem; margin-top: 0.3rem;">Propagates code changes dynamically to update downstream documentation across repo borders.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ───────────────────────────────────────────
+             SLIDE 7: HIERARCHICAL MULTI-AGENT TEAM (Agent Cohorts)
+             ─────────────────────────────────────────── -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="meta-label animate-float">Orchestration & Logic</div>
+                <h2 class="animate-float delay-1">Hierarchical Agent Collaboration</h2>
+
+                <div class="grid-layout animate-float delay-2" style="margin-top: 1rem;">
+                    <!-- Orchestrator -->
+                    <div class="glass-card">
+                        <div class="meta-label" style="color: var(--accent);">Orchestrator</div>
+                        <h4 style="font-family: 'Outfit'; font-weight:600; margin: 0.4rem 0;">LangGraph DAG Controller</h4>
+                        <p style="font-size: 0.85rem; color: var(--muted-foreground);">
+                            Orchestrates parallel tasks using typed dictionaries. Restricts data boundaries across specialized tasks securely.
+                        </p>
+                    </div>
+
+                    <!-- Generators -->
+                    <div class="glass-card">
+                        <div class="meta-label">Generators</div>
+                        <h4 style="font-family: 'Outfit'; font-weight:600; margin: 0.4rem 0;">Specialized Writing Cohort</h4>
+                        <p style="font-size: 0.85rem; color: var(--muted-foreground);">
+                            Parallel agents produce target artifacts: <strong>Readme Agent</strong> (KG query summary), <strong>UML Agent</strong>, <strong>API Agent</strong> (OpenAPI spec), <strong>Comment Agent</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Verifier -->
+                    <div class="glass-card" style="border-color: rgba(10, 190, 180, 0.3);">
+                        <div class="meta-label" style="color: var(--primary);">QA Verifier</div>
+                        <h4 style="font-family: 'Outfit'; font-weight:600; margin: 0.4rem 0;">Self-Correcting Guard</h4>
+                        <p style="font-size: 0.85rem; color: var(--muted-foreground);">
+                            Cross-references the proposed markdown/diagram structures against actual code, executing retry prompts for syntax alignment (UML cap: 3).
+                        </p>
+                    </div>
+
+                    <!-- Memory -->
+                    <div class="glass-card">
+                        <div class="meta-label">LangMem</div>
+                        <h4 style="font-family: 'Outfit'; font-weight:600; margin: 0.4rem 0;">Preference Learner</h4>
+                        <p style="font-size: 0.85rem; color: var(--muted-foreground);">
+                            Extracts human feedback directives from PR reviews, mapping guidelines to user, repository, or global workspace levels.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ───────────────────────────────────────────
+             SLIDE 8: DYNAMIC DIAGRAMS & UML SHOWCASE (Diagram Layout)
+             ─────────────────────────────────────────── -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="meta-label animate-float">Visual Code Intelligence</div>
+                <h2 class="animate-float delay-1">Dynamic UML Representation</h2>
+                
+                <div class="split-layout" style="margin-top: 1rem;">
+                    <!-- Features list -->
+                    <div class="animate-float delay-2">
+                        <h3 style="margin-bottom: 1rem;">Mermaid.js Self-Correction Loop</h3>
+                        <ul>
+                            <li><strong>Knowledge Graph Grounded:</strong> Instead of predicting class connections, the UML agent queries structural relations directly from the graph database.</li>
+                            <li><strong>Renderability Validation:</strong> Code generated by the agent undergoes local syntax checking prior to submission.</li>
+                            <li><strong>Strict Iteration Boundaries:</strong> Capped at 3 validation cycles to ensure fast execution and block looping.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Code block simulation rendering -->
+                    <div class="glass-card animate-float delay-3" style="padding: 1.5rem; background: #121110; border-color: rgba(232, 168, 76, 0.2);">
+                        <div class="meta-label" style="margin-bottom: 0.5rem; color: var(--accent);">Generated Diagram Script</div>
+                        <pre style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.5; color: #E2E8F0;">
+<span class="keyword">sequenceDiagram</span>
+    <span class="keyword">actor</span> Developer
+    <span class="keyword">participant</span> GitHub
+    <span class="keyword">participant</span> Indexer
+    <span class="keyword">participant</span> Orchestrator
+
+    Developer->>GitHub: Git Commit / Push
+    GitHub->>Indexer: Trigger Webhook Event
+    Indexer->>Orchestrator: Update KG & Task Dispatch
+    Orchestrator->>GitHub: Submit Document PR
+                        </pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ───────────────────────────────────────────
+             SLIDE 9: EMPIRICAL EVALUATION & RESULTS (Stats Layout)
+             ─────────────────────────────────────────── -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="meta-label animate-float">Experimental Evals</div>
+                <h2 class="animate-float delay-1">Empirical Benchmark Evaluations</h2>
+
+                <div class="metrics-grid animate-float delay-2" style="margin-top: 1rem;">
+                    <!-- Metric 1 -->
+                    <div class="glass-card metric-card" style="border-color: var(--primary-glow);">
+                        <div class="metric-value">0.83</div>
+                        <div class="metric-label">Deterministic Alignment Score</div>
+                        <p style="font-size: 0.8rem; color: var(--muted-foreground); margin-top: 0.5rem;">Evaluated on 12 distinct repositories.</p>
+                    </div>
+
+                    <!-- Metric 2 -->
+                    <div class="glass-card metric-card" style="border-color: var(--accent-glow);">
+                        <div class="metric-value">0.88</div>
+                        <div class="metric-label">Composite Workflow Success</div>
+                        <p style="font-size: 0.8rem; color: var(--muted-foreground); margin-top: 0.5rem;">Comments and changelogs pass rate.</p>
+                    </div>
+
+                    <!-- Metric 3 -->
+                    <div class="glass-card metric-card">
+                        <div class="metric-value">1.00</div>
+                        <div class="metric-label">Precision@1 (Knowledge Retrieval)</div>
+                        <p style="font-size: 0.8rem; color: var(--muted-foreground); margin-top: 0.5rem;">Perfect search index hits.</p>
+                    </div>
+                </div>
+
+                <div class="glass-card animate-float delay-3" style="padding: 1.2rem 2rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                        <span class="meta-label" style="color: var(--primary);">Category Breakdown (0-1 Scale)</span>
+                        <div style="display: flex; gap: 2rem; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem;">
+                            <span>API: <strong style="color: var(--foreground);">0.93</strong></span>
+                            <span>Orchestration: <strong style="color: var(--foreground);">0.95</strong></span>
+                            <span>UML: <strong style="color: var(--foreground);">0.85</strong></span>
+                            <span>README: <strong style="color: var(--foreground);">0.80</strong></span>
+                            <span>Retrieval: <strong style="color: var(--foreground);">0.68</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ───────────────────────────────────────────
+             SLIDE 10: CONCLUSION & FUTURE WORK (Keynote Layout)
+             ─────────────────────────────────────────── -->
+        <section class="slide">
+            <div class="slide-content" style="text-align: center; align-items: center;">
+                <div class="meta-label animate-float">Summary</div>
+                <h2 class="animate-float delay-1">Living Documentation as an Asset</h2>
+                
+                <div class="glass-card animate-float delay-2" style="max-width: 800px; padding: 3rem 2.5rem; margin-top: 1rem; border-color: rgba(10, 190, 180, 0.25);">
+                    <p style="font-family: 'Instrument Serif', Georgia, serif; font-size: 2.1rem; font-style: italic; line-height: 1.35; color: var(--foreground);">
+                        "Synchronizing documentation with code is not just a coding problem—it requires an architectural commitment to continuous integration, mapping cross-repository relationships as first-class citizens."
+                    </p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 800px; text-align: left; margin-top: 1.5rem;" class="animate-float delay-3">
+                    <div>
+                        <h4 class="meta-label" style="color: var(--accent); margin-bottom: 0.5rem;">Core Achievements</h4>
+                        <p style="font-size: 0.9rem; color: var(--muted-foreground);">Unified structural AST parsing & Louvain module discovery. Interactive UML/OpenAPI generation synced with GitHub PRs.</p>
+                    </div>
+                    <div>
+                        <h4 class="meta-label" style="color: var(--primary); margin-bottom: 0.5rem;">Next Milestones</h4>
+                        <p style="font-size: 0.9rem; color: var(--muted-foreground);">Real-world evaluation of cross-repository change propagation. Dynamic thresholding for sparse developer repositories.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Navigation Dots and keyboard instructions -->
+    <div class="nav-controls">
+        <div class="nav-dots" id="nav-dots">
+            <!-- Dynamically populated -->
+        </div>
+        <div class="keyboard-hint">
+            Use Arrows / Scroll / Swipe to navigate
+        </div>
+    </div>
+
+    <!-- Top slide progress bar indicator -->
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <!-- Slide Controller JavaScript -->
+    <script>
+        class PresentationController {
+            constructor() {
+                this.slides = Array.from(document.querySelectorAll('.slide'));
+                this.dotsContainer = document.getElementById('nav-dots');
+                this.progressBar = document.getElementById('progress-bar');
+                this.currentIdx = 0;
+                this.isTransitioning = false;
+                
+                this.initDots();
+                this.updatePresentation();
+                this.bindEvents();
+            }
+
+            initDots() {
+                this.slides.forEach((_, idx) => {
+                    const dot = document.createElement('div');
+                    dot.classList.add('nav-dot');
+                    if (idx === 0) dot.classList.add('active');
+                    dot.addEventListener('click', () => this.goToSlide(idx));
+                    this.dotsContainer.appendChild(dot);
+                });
+                this.dots = Array.from(document.querySelectorAll('.nav-dot'));
+            }
+
+            goToSlide(idx) {
+                if (idx < 0 || idx >= this.slides.length || this.isTransitioning || idx === this.currentIdx) return;
+                
+                this.isTransitioning = true;
+                this.slides[this.currentIdx].classList.remove('active');
+                this.dots[this.currentIdx].classList.remove('active');
+                
+                this.currentIdx = idx;
+                
+                this.slides[this.currentIdx].classList.add('active');
+                this.dots[this.currentIdx].classList.add('active');
+                
+                this.updatePresentation();
+                
+                setTimeout(() => {
+                    this.isTransitioning = false;
+                }, 400); // Transitions timeout matching CSS
+            }
+
+            next() {
+                this.goToSlide(this.currentIdx + 1);
+            }
+
+            prev() {
+                this.goToSlide(this.currentIdx - 1);
+            }
+
+            updatePresentation() {
+                // Update top progress bar width percentage
+                const progressPct = ((this.currentIdx) / (this.slides.length - 1)) * 100;
+                this.progressBar.style.width = `${progressPct}%`;
+            }
+
+            bindEvents() {
+                // 1. Keyboard Arrow keys & Space
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'Space' || e.keyCode === 32) {
+                        this.next();
+                    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                        this.prev();
+                    }
+                });
+
+                // 2. Mouse Wheel Scroll (debounced)
+                let wheelTimeout;
+                document.addEventListener('wheel', (e) => {
+                    clearTimeout(wheelTimeout);
+                    wheelTimeout = setTimeout(() => {
+                        if (e.deltaY > 30) {
+                            this.next();
+                        } else if (e.deltaY < -30) {
+                            this.prev();
+                        }
+                    }, 80);
+                });
+
+                // 3. Touch Swipe Detection
+                let touchStartX = 0;
+                let touchStartY = 0;
+                document.addEventListener('touchstart', (e) => {
+                    touchStartX = e.changedTouches[0].screenX;
+                    touchStartY = e.changedTouches[0].screenY;
+                }, false);
+
+                document.addEventListener('touchend', (e) => {
+                    const diffX = e.changedTouches[0].screenX - touchStartX;
+                    const diffY = e.changedTouches[0].screenY - touchStartY;
+                    
+                    if (Math.abs(diffX) > Math.abs(diffY)) {
+                        if (diffX > 50) {
+                            this.prev();
+                        } else if (diffX < -50) {
+                            this.next();
+                        }
+                    }
+                }, false);
+            }
+        }
+
+        // Initialize presentation on load
+        window.addEventListener('DOMContentLoaded', () => {
+            window.presentation = new PresentationController();
+        });
+    </script>
+</body>
+</html>
