@@ -8,11 +8,9 @@ import {
   Menu,
   Search,
   ChevronRight,
-  Sun,
-  Moon,
 } from "lucide-react";
-import { useTheme } from "@/components/providers/ThemeProvider";
 import { useSession } from "next-auth/react";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { UserAccountDropdown } from "./UserAccountDropdown";
 
 import { useUIStore } from "@/stores";
@@ -75,7 +73,6 @@ function useBreadcrumbs() {
 export function DashboardHeader() {
   const { data: session } = useSession();
   const crumbs = useBreadcrumbs();
-  const { theme, setTheme } = useTheme();
   const { setMobileSidebarOpen, openSearch } = useUIStore();
 
   const user = session?.user;
@@ -161,13 +158,7 @@ export function DashboardHeader() {
         </button>
 
         {/* Theme toggle */}
-        <button
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          className="p-2 text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-muted"
-          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-        >
-          {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-        </button>
+        <ThemeToggle />
 
         {/* Notifications */}
         <NotificationBell />

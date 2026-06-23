@@ -146,8 +146,8 @@ export function MembersList({
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="owner" shown="Owner">Owner</SelectItem>
-                              <SelectItem value="member" shown="Member">Member</SelectItem>
+                              <SelectItem value="owner">Owner</SelectItem>
+                              <SelectItem value="member">Member</SelectItem>
                             </SelectContent>
                           </Select>
                         ) : (

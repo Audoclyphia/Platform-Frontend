@@ -22,12 +22,12 @@ describe("mergeWithDefaults", () => {
   it("should preserve manual markdown outputs if present", () => {
     const customConfig = {
       readme: {
-        markdown: [{ file_path: "DOC.md", title: "Doc" }]
+        custom_markdowns: [{ path: "DOC.md", title: "Doc" }]
       }
     };
     const result = mergeWithDefaults(customConfig);
-    expect(result.readme!.markdown).toHaveLength(1);
-    expect(result.readme!.markdown?.[0].file_path).toBe("DOC.md");
+    expect(result.readme!.custom_markdowns).toHaveLength(1);
+    expect(result.readme!.custom_markdowns?.[0].path).toBe("DOC.md");
   });
 
   it("should handle user_prompt at the root", () => {

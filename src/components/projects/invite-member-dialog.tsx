@@ -83,8 +83,8 @@ export function InviteMemberDialog({ projectId }: { projectId: string }) {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="member" shown="Member (Read Only)">Member (Read Only)</SelectItem>
-                        <SelectItem value="owner" shown="Owner (Full Access)">Owner (Full Access)</SelectItem>
+                        <SelectItem value="member">Member (Read Only)</SelectItem>
+                        <SelectItem value="owner">Owner (Full Access)</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />

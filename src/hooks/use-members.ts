@@ -43,8 +43,8 @@ export function useIsProjectOwner(projectId: string) {
       email?: string;
       user_id?: string;
     };
-    const memberEmail = (m.email ?? m.user?.email)?.toLowerCase();
-    const memberUserId = m.user_id ?? m.userId ?? m.user?.id;
+    const memberEmail = (m.email ?? (m as any).user?.email)?.toLowerCase();
+    const memberUserId = m.userId ?? (m as any).user_id ?? (m as any).user?.id;
     return (
       (userEmail && memberEmail === userEmail) ||
       (userId && memberUserId === userId)
@@ -72,7 +72,7 @@ export function useInviteMember(projectId: string) {
       }),
     onSuccess: (newMember) => {
       queryClient.invalidateQueries({ queryKey: memberKeys.list(projectId) });
-      toast.success(`Invited ${newMember.user.email} to the project`);
+      toast.success(`Invited ${(newMember as any).user?.email ?? newMember.email} to the project`);
     },
     onError: () => {
       toast.error("Failed to invite member.");

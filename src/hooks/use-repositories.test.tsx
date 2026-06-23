@@ -57,13 +57,13 @@ describe("use-repositories hooks", () => {
     const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
 
     const { result } = renderHook(() => useAddRepository("proj-1"), { wrapper });
-    result.current.mutate({ githubRepoId: 1, installationId: 123 });
+    result.current.mutate({ githubRepoId: 1, installationId: 123, fullName: "owner/repo" });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(apiFetch).toHaveBeenCalledWith("/projects/proj-1/repos", {
       method: "POST",
-      body: JSON.stringify({ githubRepoId: 1, installationId: 123 }),
+      body: JSON.stringify({ githubRepoId: 1, installationId: 123, fullName: "owner/repo" }),
     });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["repositories", "list", "proj-1"] });
   });

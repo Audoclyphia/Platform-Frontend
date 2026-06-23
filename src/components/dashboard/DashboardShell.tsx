@@ -2,6 +2,7 @@
 
 import { DashboardSidebar } from "./DashboardSidebar";
 import { DashboardHeader } from "./DashboardHeader";
+import { GlobalSearchModal } from "./GlobalSearchModal";
 import { cn } from "@/lib/utils";
 import { useUIStore } from "@/stores";
 
@@ -46,6 +47,9 @@ export function DashboardShell({ children }: DashboardShellProps) {
           </div>
         </main>
       </div>
+
+      {/* Global search modal (⌘K) */}
+      <GlobalSearchModal />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { UserAccountDropdown } from "@/components/dashboard/UserAccountDropdown";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 const NAV_LINKS = [
   { href: "#features", label: "Features" },
@@ -37,15 +38,17 @@ export function LandingNav() {
       )}
     >
       <nav
-        className="mx-auto max-w-7xl px-6 h-16 flex items-center justify-between"
+        className="mx-auto max-w-7xl px-6 h-16 flex items-center"
         aria-label="Main navigation"
       >
-        {/* Logo */}
-        <Link href="/" aria-label="Go to Audoclyphia home">
-          <AnimatedLogo size="sm" />
-        </Link>
+        {/* Logo — left third */}
+        <div className="flex-1 flex items-center">
+          <Link href="/" aria-label="Go to Audoclyphia home">
+            <AnimatedLogo size="sm" />
+          </Link>
+        </div>
 
-        {/* Desktop nav links */}
+        {/* Desktop nav links — center */}
         <ul className="hidden md:flex items-center gap-8" role="list">
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
@@ -64,8 +67,9 @@ export function LandingNav() {
           ))}
         </ul>
 
-        {/* Desktop CTAs */}
-        <div className="hidden md:flex items-center gap-3">
+        {/* Desktop CTAs — right third */}
+        <div className="flex-1 hidden md:flex items-center justify-end gap-3">
+          <ThemeToggle />
           {session ? (
             <>
               <Link 
@@ -98,7 +102,7 @@ export function LandingNav() {
 
         {/* Mobile menu toggle */}
         <button
-          className="md:hidden p-2 text-muted-foreground hover:text-foreground transition-colors"
+          className="md:hidden ml-auto p-2 text-muted-foreground hover:text-foreground transition-colors"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}
@@ -126,7 +130,11 @@ export function LandingNav() {
               </li>
             ))}
           </ul>
-          <div className="mt-6 flex flex-col gap-3">
+          <div className="mt-4 flex items-center justify-between border-t border-[var(--border)]/60 pt-4">
+            <span className="text-xs text-muted-foreground">Appearance</span>
+            <ThemeToggle />
+          </div>
+          <div className="mt-4 flex flex-col gap-3">
             {session ? (
               <>
                 <Link 

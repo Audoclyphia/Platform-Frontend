@@ -9,7 +9,7 @@ import { DecryptText } from "@/components/effects/DecryptText";
 import { GridBackground } from "@/components/effects/AuroraBackground";
 import { CountUp } from "@/components/effects/CountUp";
 import { Github } from "@/components/ui/social-icons";
-import { ArrowRight, Zap } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 // Mock terminal code for hero visual
 const DEMO_CODE = `# Audoclyphia detected 3 repos in "acme-org"
@@ -58,7 +58,6 @@ export function HeroSection() {
         {/* Badge */}
         <RevealText delay={0.1}>
           <GlowBadge variant="teal">
-            <Zap size={11} />
             AI-Powered · Multi-Agent · Cross-Repository
           </GlowBadge>
         </RevealText>

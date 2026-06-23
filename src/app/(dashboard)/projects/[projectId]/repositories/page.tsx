@@ -44,10 +44,10 @@ export default function ProjectRepositoriesPage() {
                 Add Repository
               </Button>
             } />
-            <DialogContent className="sm:max-w-[500px] bg-slate-900 border-slate-800 text-slate-50">
+            <DialogContent className="sm:max-w-[500px]">
               <DialogHeader>
                 <DialogTitle>Add Repository</DialogTitle>
-                <DialogDescription className="text-slate-400">
+                <DialogDescription className="text-muted-foreground">
                   Select an unassigned repository from your GitHub App installations.
                 </DialogDescription>
               </DialogHeader>
@@ -68,15 +68,15 @@ export default function ProjectRepositoriesPage() {
             </div>
           ) : !repositories || repositories.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-              <div className="w-12 h-12 rounded-full bg-slate-800/50 flex items-center justify-center mb-4">
-                <Github className="w-6 h-6 text-slate-400" />
+              <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-4">
+                <Github className="w-6 h-6 text-muted-foreground" />
               </div>
-              <h3 className="text-lg font-medium text-slate-200 mb-2">No repositories connected</h3>
-              <p className="text-sm text-slate-400 max-w-md mb-6">
+              <h3 className="text-lg font-medium text-foreground mb-2">No repositories connected</h3>
+              <p className="text-sm text-muted-foreground max-w-md mb-6">
                 Connect a GitHub repository to start automatically generating documentation on every commit.
               </p>
               {isOwner && (
-                <Button onClick={() => setIsAddOpen(true)} variant="outline" className="border-slate-700 hover:bg-slate-800">
+                <Button onClick={() => setIsAddOpen(true)} variant="outline">
                   <Plus className="w-4 h-4 mr-2" />
                   Add your first repository
                 </Button>
@@ -88,21 +88,21 @@ export default function ProjectRepositoriesPage() {
               {repositories.filter(repo => repo.isSupported !== false).length > 0 && (
                 <div className="divide-y divide-[var(--border)]">
                   {repositories.filter(repo => repo.isSupported !== false).map((repo) => (
-                    <div key={repo.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-6 gap-4 hover:bg-slate-800/20 transition-colors">
+                    <div key={repo.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-6 gap-4 hover:bg-muted/20 transition-colors">
                       <div className="flex items-start gap-4">
-                        <div className="mt-1 bg-slate-800 p-2 rounded-md">
-                          <Github className="w-5 h-5 text-slate-300" />
+                        <div className="mt-1 bg-muted p-2 rounded-md">
+                          <Github className="w-5 h-5 text-muted-foreground" />
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <h3 className="font-medium text-slate-200">{repo.fullName}</h3>
+                            <h3 className="font-medium text-foreground">{repo.fullName}</h3>
                             {repo.isMain && (
                               <span className="text-[10px] font-mono font-bold text-[var(--teal)] bg-[var(--teal)]/10 px-2 py-0.5 rounded-full border border-[var(--teal)]/20 whitespace-nowrap">
                                 MAIN
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-4 mt-1 text-xs text-slate-400">
+                          <div className="flex items-center gap-4 mt-1 text-xs text-muted-foreground">
                             <span className="flex items-center gap-1">
                               <GitBranch className="w-3 h-3" />
                               {repo.defaultBranch}
@@ -111,7 +111,7 @@ export default function ProjectRepositoriesPage() {
                             <StatusBadge status={repo.status} />
                           </div>
                           {repo.lastSyncedAt && (
-                            <p className="text-xs text-slate-500 mt-2 flex items-center gap-1">
+                            <p className="text-xs text-muted-foreground/70 mt-2 flex items-center gap-1">
                               <RefreshCw className="w-3 h-3" />
                               Last synced {formatDistanceToNow(new Date(repo.lastSyncedAt), { addSuffix: true })}
                             </p>
@@ -157,26 +157,26 @@ export default function ProjectRepositoriesPage() {
               {/* Unsupported Repositories */}
               {repositories.filter(repo => repo.isSupported === false).length > 0 && (
                 <div className="border-t border-[var(--border)]">
-                  <div className="px-6 py-4 bg-slate-900/50 flex items-center gap-2 border-b border-[var(--border)]">
+                  <div className="px-6 py-4 bg-muted/30 flex items-center gap-2 border-b border-[var(--border)]">
                     <AlertCircle className="w-4 h-4 text-amber-500" />
                     <h3 className="text-sm font-medium text-amber-500">Unsupported Repositories</h3>
                     <span className="text-xs text-slate-500 ml-auto">These repositories lack supported primary languages</span>
                   </div>
-                  <div className="divide-y divide-[var(--border)] opacity-75 bg-slate-950/30">
+                  <div className="divide-y divide-[var(--border)] opacity-75">
                     {repositories.filter(repo => repo.isSupported === false).map((repo) => (
-                      <div key={repo.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-6 gap-4 hover:bg-slate-800/20 transition-colors">
+                      <div key={repo.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-6 gap-4 hover:bg-muted/20 transition-colors">
                         <div className="flex items-start gap-4">
-                          <div className="mt-1 bg-slate-800/50 p-2 rounded-md">
-                            <Github className="w-5 h-5 text-slate-500" />
+                          <div className="mt-1 bg-muted/50 p-2 rounded-md">
+                            <Github className="w-5 h-5 text-muted-foreground/60" />
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <h3 className="font-medium text-slate-400">{repo.fullName}</h3>
+                              <h3 className="font-medium text-muted-foreground">{repo.fullName}</h3>
                               <span className="text-[10px] uppercase font-bold tracking-wider text-amber-600 bg-amber-500/10 px-1.5 py-0.5 rounded">
                                 Unsupported
                               </span>
                             </div>
-                            <div className="flex items-center gap-4 mt-1 text-xs text-slate-500">
+                            <div className="flex items-center gap-4 mt-1 text-xs text-muted-foreground/70">
                               <span className="flex items-center gap-1">
                                 <GitBranch className="w-3 h-3" />
                                 {repo.defaultBranch}
@@ -278,8 +278,8 @@ function AddRepositoryForm({ projectId, onSuccess }: { projectId: string; onSucc
     return (
       <div className="py-6 text-center space-y-4">
         <AlertCircle className="w-8 h-8 text-amber-500 mx-auto" />
-        <p className="text-sm text-slate-300">You don't have any GitHub App installations.</p>
-        <Button onClick={() => window.open('https://github.com/apps/audoclyphia', '_blank')} className="bg-slate-800 hover:bg-slate-700">
+        <p className="text-sm text-muted-foreground">You don't have any GitHub App installations.</p>
+        <Button onClick={() => window.open('https://github.com/apps/audoclyphia', '_blank')} variant="outline">
           Install GitHub App
         </Button>
       </div>
@@ -289,9 +289,9 @@ function AddRepositoryForm({ projectId, onSuccess }: { projectId: string; onSucc
   return (
     <form onSubmit={handleSubmit} className="space-y-6 py-4">
       <div className="space-y-2">
-        <label className="text-sm font-medium text-slate-200">GitHub Installation</label>
+        <label className="text-sm font-medium text-foreground">GitHub Installation</label>
         <Select value={installationId} onValueChange={(val: string | null) => { setInstallationId(val || ""); setSelectedRepoId(""); }}>
-          <SelectTrigger className="w-full bg-slate-950 border-slate-800">
+          <SelectTrigger className="w-full">
             <SelectValue
               placeholder="Select installation account"
               displayValue={
@@ -301,7 +301,7 @@ function AddRepositoryForm({ projectId, onSuccess }: { projectId: string; onSucc
               }
             />
           </SelectTrigger>
-          <SelectContent className="bg-slate-900 border-slate-800">
+          <SelectContent>
             {installations.map((inst) => (
               <SelectItem key={inst.id} value={inst.installationId.toString()}>
                 {inst.accountLogin} ({inst.accountType})
@@ -313,18 +313,18 @@ function AddRepositoryForm({ projectId, onSuccess }: { projectId: string; onSucc
 
       {installationId && (
         <div className="space-y-2">
-          <label className="text-sm font-medium text-slate-200">Repository</label>
+          <label className="text-sm font-medium text-foreground">Repository</label>
           {isLoadingRepos ? (
-            <div className="flex items-center gap-2 text-sm text-slate-400 h-10">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground h-10">
               <Loader2 className="w-4 h-4 animate-spin" /> Fetching repositories...
             </div>
           ) : !allRepos || allRepos.length === 0 ? (
-            <div className="text-sm text-slate-400 p-3 border border-dashed border-slate-800 rounded-md bg-slate-950/50">
+            <div className="text-sm text-muted-foreground p-3 border border-dashed border-border rounded-md bg-muted/20">
               No repositories available in this installation.
             </div>
           ) : (
             <Select value={selectedRepoId} onValueChange={(val: string | null) => setSelectedRepoId(val || "")}>
-              <SelectTrigger className="w-full bg-slate-950 border-slate-800">
+              <SelectTrigger className="w-full">
                 <SelectValue
                   placeholder="Select a repository"
                   displayValue={
@@ -335,8 +335,7 @@ function AddRepositoryForm({ projectId, onSuccess }: { projectId: string; onSucc
                 />
               </SelectTrigger>
               <SelectContent 
-                className="bg-slate-900 border-slate-800 !max-h-[200px]"
-                position="popper"
+                className="!max-h-[200px]"
                 sideOffset={5}
               >
                 {allRepos.map((repo) => {
@@ -382,7 +381,7 @@ function AddRepositoryForm({ projectId, onSuccess }: { projectId: string; onSucc
         </div>
       )}
 
-      <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
+      <div className="flex justify-end gap-3 pt-4 border-t border-border">
         <Button variant="ghost" type="button" onClick={onSuccess}>Cancel</Button>
         <Button type="submit" disabled={isPending || !selectedRepoId} className="bg-[var(--teal)] hover:bg-[var(--teal)]/90 text-white">
           {isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}

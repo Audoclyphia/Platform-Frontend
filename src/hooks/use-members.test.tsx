@@ -63,13 +63,13 @@ describe("use-members hooks", () => {
     const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
 
     const { result } = renderHook(() => useUpdateMemberRole("proj-1"), { wrapper });
-    result.current.mutate({ userId: "user-1", body: { role: "admin" } });
+    result.current.mutate({ userId: "user-1", body: { role: "member" } });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(apiFetch).toHaveBeenCalledWith("/projects/proj-1/members/user-1", {
       method: "PATCH",
-      body: JSON.stringify({ role: "admin" }),
+      body: JSON.stringify({ role: "member" }),
     });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["members", "list", "proj-1"] });
   });
