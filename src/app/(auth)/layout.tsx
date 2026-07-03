@@ -1,5 +1,5 @@
 import { AuroraBackground } from "@/components/effects/AuroraBackground";
-import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import Link from "next/link";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -8,7 +8,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       {/* Top-left logo */}
       <div className="p-6">
         <Link href="/" aria-label="Back to home">
-          <AnimatedLogo size="sm" />
+          <BrandLogo size="sm" />
         </Link>
       </div>
 

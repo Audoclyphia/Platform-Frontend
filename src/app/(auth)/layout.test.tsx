@@ -10,8 +10,8 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-vi.mock("@/components/brand/AnimatedLogo", () => ({
-  AnimatedLogo: () => <div data-testid="animated-logo" />,
+vi.mock("@/components/brand/BrandLogo", () => ({
+  BrandLogo: () => <div data-testid="animated-logo" />,
 }));
 
 vi.mock("@/components/effects/AuroraBackground", () => ({

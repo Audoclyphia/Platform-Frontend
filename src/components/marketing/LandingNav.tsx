@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { buttonVariants } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { useSession } from "next-auth/react";
@@ -44,7 +44,7 @@ export function LandingNav() {
         {/* Logo — left third */}
         <div className="flex-1 flex items-center">
           <Link href="/" aria-label="Go to Audoclyphia home">
-            <AnimatedLogo size="sm" />
+            <BrandLogo size="sm" />
           </Link>
         </div>
 

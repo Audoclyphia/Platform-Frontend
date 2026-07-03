@@ -8,7 +8,7 @@ import { ReviewReposStep } from "@/components/onboarding/ReviewReposStep";
 import { ProjectCreateForm } from "@/components/projects/ProjectCreateForm";
 import { SelectMainRepoStep } from "@/components/onboarding/SelectMainRepoStep";
 import { ConfigureStep } from "@/components/onboarding/ConfigureStep";
-import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import type { GitHubInstallation, Project, CreateProjectBody } from "@/types";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -68,8 +68,8 @@ export default function OnboardingPage() {
       <header className="h-16 border-b border-[var(--border)]/60 bg-[var(--card)]/80 backdrop-blur-xl sticky top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center px-4 md:px-10">
         <div className="flex justify-start">
           <Link href="/" aria-label="Audoclyphia home">
-            <AnimatedLogo size="sm" showIcon={true} className="hidden sm:inline-flex" />
-            <AnimatedLogo size="sm" showIcon={true} className="sm:hidden" />
+            <BrandLogo size="sm" showIcon={true} className="hidden sm:inline-flex" />
+            <BrandLogo size="sm" showIcon={true} className="sm:hidden" />
           </Link>
         </div>
         

@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import {
   LayoutGrid,
   FolderOpen,
@@ -79,27 +79,14 @@ export function DashboardSidebar() {
             <Tooltip>
               <TooltipTrigger render={
                 <Link href="/" aria-label="Audoclyphia home" onClick={() => setMobileSidebarOpen(false)}>
-                  <div className="text-[var(--teal)]">
-                    <svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <rect x="5" y="5" width="22" height="22" rx="4" stroke="currentColor" strokeWidth="1.5" fill="none" opacity="0.7" />
-                      <circle cx="16" cy="16" r="5" fill="currentColor" opacity="0.9" />
-                      <line x1="16" y1="6" x2="16" y2="11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.6" />
-                      <line x1="16" y1="21" x2="16" y2="26" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.6" />
-                      <line x1="6" y1="16" x2="11" y2="16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.6" />
-                      <line x1="21" y1="16" x2="26" y2="16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.6" />
-                      <circle cx="5" cy="5" r="1.5" fill="currentColor" opacity="0.5" />
-                      <circle cx="27" cy="5" r="1.5" fill="currentColor" opacity="0.5" />
-                      <circle cx="5" cy="27" r="1.5" fill="currentColor" opacity="0.5" />
-                      <circle cx="27" cy="27" r="1.5" fill="currentColor" opacity="0.5" />
-                    </svg>
-                  </div>
+                  <BrandLogo size="sm" showText={false} />
                 </Link>
               } />
               <TooltipContent side="right">Audoclyphia</TooltipContent>
             </Tooltip>
           ) : (
             <Link href="/" aria-label="Audoclyphia home" onClick={() => setMobileSidebarOpen(false)}>
-              <AnimatedLogo size="sm" />
+              <BrandLogo size="sm" />
             </Link>
           )}
         </div>

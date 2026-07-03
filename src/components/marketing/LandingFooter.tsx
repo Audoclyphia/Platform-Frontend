@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Github, Twitter, Linkedin } from "@/components/ui/social-icons";
 
 const FOOTER_LINKS = {
@@ -34,7 +34,7 @@ export function LandingFooter() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-12">
           {/* Brand column */}
           <div className="col-span-2 md:col-span-1">
-            <AnimatedLogo size="sm" className="mb-4" />
+            <BrandLogo size="sm" className="mb-4" />
             <p className="font-sans text-sm text-muted-foreground leading-relaxed max-w-[200px]">
               AI-powered documentation for modern engineering teams.
             </p>

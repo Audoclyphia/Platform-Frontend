@@ -24,7 +24,7 @@ describe("apiFetch", () => {
     const result = await apiFetch("/test");
 
     expect(global.fetch).toHaveBeenCalledWith(
-      expect.stringContaining("/api/test"),
+      "/api/proxy/test",
       expect.objectContaining({
         headers: expect.any(Headers),
       })

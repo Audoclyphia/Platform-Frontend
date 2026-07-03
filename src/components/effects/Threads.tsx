@@ -141,8 +141,37 @@ export function Threads({
     if (!containerRef.current) return;
     const container = containerRef.current;
 
-    const renderer = new Renderer({ alpha: true });
-    const gl = renderer.gl;
+    // Pre-check for WebGL support before initializing OGL to prevent console errors and runtime crashes
+    const testCanvas = document.createElement('canvas');
+    const glContext = testCanvas.getContext('webgl2') || testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
+    
+    if (!glContext) {
+      console.warn("WebGL not supported or disabled. Falling back to CSS in Threads component.");
+      const fallback = document.createElement("div");
+      fallback.className = "absolute inset-0 bg-gradient-to-r from-transparent via-zinc-800/10 to-transparent pointer-events-none";
+      container.appendChild(fallback);
+      return () => {
+        if (container.contains(fallback)) container.removeChild(fallback);
+      };
+    }
+
+    let renderer;
+    let gl;
+    try {
+      renderer = new Renderer({ alpha: true });
+      gl = renderer.gl;
+      if (!gl) throw new Error("WebGL context is null");
+    } catch (error) {
+      console.warn("WebGL failed to initialize in Threads component:", error);
+      const fallback = document.createElement("div");
+      fallback.className = "absolute inset-0 bg-gradient-to-r from-transparent via-zinc-800/10 to-transparent pointer-events-none";
+      container.appendChild(fallback);
+      return () => {
+        if (container.contains(fallback)) {
+          container.removeChild(fallback);
+        }
+      };
+    }
 
     // Detect if WebGL is falling back to CPU software rendering (SwiftShader, Software, Basic Render, etc.)
     const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
