@@ -39,7 +39,13 @@ export function MermaidPreview({ content }: MermaidPreviewProps) {
           theme: "dark",
           securityLevel: "loose",
           fontFamily: "JetBrains Mono, monospace",
+          suppressErrorRendering: true,
         });
+
+        // Override default error handler which appends error box to document body
+        mermaid.parseError = (err, hash) => {
+          console.warn("Mermaid parse error handled internally:", err, hash);
+        };
 
         // Strip markdown code block wrappers more aggressively
         let cleanContent = content.trim();

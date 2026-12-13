@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useParams } from "next/navigation";
 import {
   FileText, GitBranch, ChevronDown, ChevronRight,
@@ -13,6 +13,25 @@ import { type GeneratedDocument, type DocType } from "@/types";
 import { type RepoDocGroup, useDocument } from "@/hooks/use-documents";
 import { DocumentPreview } from "./DocumentPreview";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "sonner";
+
+/** Resolve a relative path href against a base file path (like Node's path.resolve).
+ *  e.g. resolveRelativePath("docs/guide.md", "../api/intro.md") → "api/intro.md" */
+function resolveRelativePath(baseFilePath: string, relativeHref: string): string {
+  // Strip URL fragments/query strings (e.g. "./foo.md#section")
+  const hrefClean = relativeHref.split("#")[0].split("?")[0];
+  const baseParts = baseFilePath.split("/").slice(0, -1); // parent dir segments
+  const relParts = hrefClean.split("/");
+  const resolved = [...baseParts];
+  for (const part of relParts) {
+    if (part === "..") {
+      resolved.pop();
+    } else if (part !== ".") {
+      resolved.push(part);
+    }
+  }
+  return resolved.join("/");
+}
 
 // ── Icons per doc type ───────────────────────────────────────────────────────
 const DOC_TYPE_META: Record<DocType | string, { label: string; icon: React.ElementType; color: string }> = {
@@ -272,6 +291,60 @@ export function DocumentsExplorer({ groups, isAnyLoading, totalCount }: Document
     setMobileView("preview");
   };
 
+  /** Called by MarkdownPreview when the user clicks a relative internal link.
+   *
+   * Search strategy (same-repo-first):
+   *   1. Match within the SAME repository as the active document.
+   *   2. Fall back to other repos only if no same-repo match found.
+   *
+   * This prevents `./architecture.md` in Repo A from accidentally navigating
+   * to Repo B's `architecture.md` in multi-repository projects. */
+  const handleDocumentLinkClick = useCallback((href: string) => {
+    if (!selectedDoc) return;
+
+    const resolved = resolveRelativePath(selectedDoc.filePath, href).toLowerCase();
+
+    /** Normalise a stored filePath for comparison. */
+    const normalize = (fp: string) =>
+      fp.toLowerCase().replace(/\\/g, "/").replace(/^\.?\//, "");
+
+    /** True when `doc`'s path matches the resolved href. */
+    const matches = (doc: GeneratedDocument): boolean => {
+      const fp = normalize(doc.filePath);
+      const rs = normalize(resolved);
+      return fp === rs || fp.endsWith("/" + rs) || rs.endsWith("/" + fp);
+    };
+
+    // ── 1. Same-repository search ─────────────────────────────────────────
+    const sameRepoGroup = groups.find((g) =>
+      g.documents.some((d) => d.repositoryId === selectedDoc.repositoryId)
+    );
+    const sameRepoMatch = sameRepoGroup?.documents.find(matches);
+
+    if (sameRepoMatch) {
+      handleSelect(sameRepoMatch);
+      return;
+    }
+
+    // ── 2. Cross-repository fallback ──────────────────────────────────────
+    const crossRepoMatch = groups
+      .filter((g) => !g.documents.some((d) => d.repositoryId === selectedDoc.repositoryId))
+      .flatMap((g) => g.documents)
+      .find(matches);
+
+    if (crossRepoMatch) {
+      handleSelect(crossRepoMatch);
+      return;
+    }
+
+    // ── 3. Not found in any indexed repo ─────────────────────────────────
+    toast.info(`"${href}" is not indexed yet`, {
+      description:
+        "This file exists in the repository but hasn't been processed as a document. Browse the sidebar tree to find related files.",
+      duration: 5000,
+    });
+  }, [selectedDoc, groups]);
+
   const filterLower = filter.toLowerCase();
 
   return (
@@ -387,7 +460,7 @@ export function DocumentsExplorer({ groups, isAnyLoading, totalCount }: Document
                 </div>
               ) : activeDoc ? (
                 <div className={cn(isFullscreen ? "p-8 h-full" : "p-6")}>
-                  <DocumentPreview doc={activeDoc} />
+                  <DocumentPreview doc={activeDoc} onDocumentLinkClick={handleDocumentLinkClick} />
                 </div>
               ) : null}
             </div>
