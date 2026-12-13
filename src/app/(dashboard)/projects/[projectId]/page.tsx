@@ -204,15 +204,15 @@ export default function ProjectOverviewPage() {
           </Link>
         </div>
 
-        <Card className="border-[var(--border)] bg-[var(--card)] overflow-hidden">
+        <Card className="border-[var(--border)] bg-[var(--card)] overflow-hidden p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-left text-sm border-collapse">
               <thead>
-                <tr className="border-b border-[var(--border)] bg-[var(--muted)]/30">
-                  <th className="px-6 py-4 font-medium text-muted-foreground">Repository</th>
-                  <th className="px-6 py-4 font-medium text-muted-foreground">Status</th>
-                  <th className="px-6 py-4 font-medium text-muted-foreground">Last Synced</th>
-                  <th className="px-6 py-4 font-medium text-muted-foreground text-right">Action</th>
+                <tr className="border-b border-[var(--border)]">
+                  <th className="px-6 py-4 font-medium text-muted-foreground bg-[var(--muted)]/30">Repository</th>
+                  <th className="px-6 py-4 font-medium text-muted-foreground bg-[var(--muted)]/30">Status</th>
+                  <th className="px-6 py-4 font-medium text-muted-foreground bg-[var(--muted)]/30">Last Synced</th>
+                  <th className="px-6 py-4 font-medium text-muted-foreground text-right bg-[var(--muted)]/30">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]/50">

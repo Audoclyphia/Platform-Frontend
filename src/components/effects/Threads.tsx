@@ -155,8 +155,8 @@ export function Threads({
       };
     }
 
-    let renderer;
-    let gl;
+    let renderer: Renderer | undefined;
+    let gl: any;
     try {
       renderer = new Renderer({ alpha: true });
       gl = renderer.gl;
@@ -227,7 +227,7 @@ export function Threads({
 
     function resize() {
       const { clientWidth, clientHeight } = container;
-      renderer.setSize(clientWidth, clientHeight);
+      if (renderer) renderer.setSize(clientWidth, clientHeight);
       program.uniforms.iResolution.value.r = clientWidth;
       program.uniforms.iResolution.value.g = clientHeight;
       program.uniforms.iResolution.value.b = clientWidth / clientHeight;
@@ -265,7 +265,7 @@ export function Threads({
       }
       program.uniforms.iTime.value = t * 0.001;
 
-      renderer.render({ scene: mesh });
+      if (renderer) renderer.render({ scene: mesh });
       animationFrameId.current = requestAnimationFrame(update);
     }
     animationFrameId.current = requestAnimationFrame(update);

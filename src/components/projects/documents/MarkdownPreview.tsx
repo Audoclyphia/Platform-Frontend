@@ -1,45 +1,84 @@
 "use client";
 
+import { useMemo, isValidElement } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import type { Components } from "react-markdown";
+import { FileSymlink } from "lucide-react";
 import { MermaidPreview } from "./MermaidPreview";
 
 interface MarkdownPreviewProps {
   content: string;
+  /** Called with the raw href when the user clicks a relative (internal) doc link.
+   *  The caller resolves the path and navigates to the matching document. */
+  onDocumentLinkClick?: (href: string) => void;
 }
 
-const components: Components = {
-  // ── Headings ──────────────────────────────────────────────────────────
+/** Returns true for hrefs that look like relative internal paths (not http/mailto/#). */
+function isInternalDocLink(href: string | undefined): boolean {
+  if (!href) return false;
+  if (
+    href.startsWith("http://") ||
+    href.startsWith("https://") ||
+    href.startsWith("mailto:") ||
+    href.startsWith("#")
+  ) return false;
+  return true;
+}
+
+/** GitHub-compatible heading slug: lowercase, strip non-word chars, spaces→hyphens. */
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/** Recursively extract plain text from React children for slug generation. */
+function headingTextOf(children: React.ReactNode): string {
+  if (typeof children === "string") return children;
+  if (typeof children === "number") return String(children);
+  if (Array.isArray(children)) return children.map(headingTextOf).join("");
+  if (isValidElement(children)) {
+    return headingTextOf((children as React.ReactElement<any>).props?.children);
+  }
+  return "";
+}
+
+export function MarkdownPreview({ content, onDocumentLinkClick }: MarkdownPreviewProps) {
+  const components: Components = useMemo(() => ({
+  // ── Headings (id attrs enable #anchor scroll-to-section) ─────────────
   h1: ({ children }) => (
-    <h1 className="font-serif text-2xl text-foreground mt-0 mb-4 pb-3 border-b border-[var(--border)] leading-tight">
+    <h1 id={slugify(headingTextOf(children))} className="font-serif text-2xl text-foreground mt-0 mb-4 pb-3 border-b border-[var(--border)] leading-tight scroll-mt-4">
       {children}
     </h1>
   ),
   h2: ({ children }) => (
-    <h2 className="font-serif text-xl text-foreground mt-7 mb-3 pb-2 border-b border-[var(--border)]/50 leading-tight">
+    <h2 id={slugify(headingTextOf(children))} className="font-serif text-xl text-foreground mt-7 mb-3 pb-2 border-b border-[var(--border)]/50 leading-tight scroll-mt-4">
       {children}
     </h2>
   ),
   h3: ({ children }) => (
-    <h3 className="font-serif text-lg text-foreground mt-5 mb-2 leading-tight">
+    <h3 id={slugify(headingTextOf(children))} className="font-serif text-lg text-foreground mt-5 mb-2 leading-tight scroll-mt-4">
       {children}
     </h3>
   ),
   h4: ({ children }) => (
-    <h4 className="font-sans font-semibold text-base text-foreground mt-4 mb-1.5">
+    <h4 id={slugify(headingTextOf(children))} className="font-sans font-semibold text-base text-foreground mt-4 mb-1.5 scroll-mt-4">
       {children}
     </h4>
   ),
   h5: ({ children }) => (
-    <h5 className="font-sans font-semibold text-sm text-foreground mt-3 mb-1">
+    <h5 id={slugify(headingTextOf(children))} className="font-sans font-semibold text-sm text-foreground mt-3 mb-1 scroll-mt-4">
       {children}
     </h5>
   ),
   h6: ({ children }) => (
-    <h6 className="font-sans font-semibold text-sm text-muted-foreground mt-3 mb-1">
+    <h6 id={slugify(headingTextOf(children))} className="font-sans font-semibold text-sm text-muted-foreground mt-3 mb-1 scroll-mt-4">
       {children}
     </h6>
   ),
@@ -80,16 +119,56 @@ const components: Components = {
   ),
 
   // ── Links ─────────────────────────────────────────────────────────────
-  a: ({ href, children }) => (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="text-[var(--teal)] hover:text-[var(--teal)]/80 underline underline-offset-2 transition-colors duration-150"
-    >
-      {children}
-    </a>
-  ),
+  a: ({ href, children }) => {
+    // ── #anchor → smooth scroll to heading within the preview panel ──────
+    if (href?.startsWith("#")) {
+      const targetId = href.slice(1);
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            const el = document.getElementById(targetId);
+            if (el) {
+              // scrollIntoView targets the nearest scrollable ancestor (the
+              // overflow-y-auto preview panel) — not the browser window.
+              el.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }}
+          className="text-[var(--teal)] hover:text-[var(--teal)]/80 underline underline-offset-2 transition-colors duration-150 cursor-pointer"
+          title={`Jump to: ${targetId}`}
+        >
+          {children}
+        </button>
+      );
+    }
+
+    // ── Relative path → navigate to another indexed document ─────────────
+    if (onDocumentLinkClick && isInternalDocLink(href)) {
+      return (
+        <button
+          type="button"
+          onClick={() => onDocumentLinkClick(href!)}
+          className="inline-flex items-center gap-1 text-[var(--teal)] hover:text-[var(--teal)]/80 underline underline-offset-2 transition-colors duration-150 cursor-pointer"
+          title={`Open document: ${href}`}
+        >
+          {children}
+          <FileSymlink size={10} className="opacity-60 flex-shrink-0" />
+        </button>
+      );
+    }
+
+    // ── External link: open in new tab ───────────────────────────────────
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-[var(--teal)] hover:text-[var(--teal)]/80 underline underline-offset-2 transition-colors duration-150"
+      >
+        {children}
+      </a>
+    );
+  },
 
   // ── Code blocks and Inline code ───────────────────────────────────────
   code: ({ node, inline, className, children, ...props }: any) => {
@@ -197,12 +276,14 @@ const components: Components = {
     <img
       src={src}
       alt={alt ?? ""}
-      className="max-w-full rounded-lg border border-[var(--border)] my-3"
+      className="inline-block align-middle max-w-full rounded border border-[var(--border)] my-1 mr-1.5 last:mr-0"
     />
   ),
-};
+  }),
+  // Rebuild components only when the callback identity changes
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [onDocumentLinkClick]);
 
-export function MarkdownPreview({ content }: MarkdownPreviewProps) {
   return (
     <div className="px-1">
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>

@@ -8,9 +8,11 @@ import { FileText } from "lucide-react";
 
 interface DocumentPreviewProps {
   doc: GeneratedDocument;
+  /** Forwarded to MarkdownPreview to handle relative internal doc links. */
+  onDocumentLinkClick?: (href: string) => void;
 }
 
-export function DocumentPreview({ doc }: DocumentPreviewProps) {
+export function DocumentPreview({ doc, onDocumentLinkClick }: DocumentPreviewProps) {
   const content = doc.content;
 
   if (!content) {
@@ -57,7 +59,7 @@ export function DocumentPreview({ doc }: DocumentPreviewProps) {
 
   // If it's markdown, render as markdown (which will delegate internal ```mermaid blocks automatically)
   if (format === "markdown" || format === "md") {
-    return <MarkdownPreview content={content} />;
+    return <MarkdownPreview content={content} onDocumentLinkClick={onDocumentLinkClick} />;
   }
 
   // Everything else: YAML, JSON, SVG, plain text, etc.

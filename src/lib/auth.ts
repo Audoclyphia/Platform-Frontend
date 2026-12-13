@@ -34,6 +34,7 @@ export const authOptions: NextAuthConfig = {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(credentials),
+            cache: "no-store",
           });
 
           if (!res.ok) return null;
@@ -75,6 +76,7 @@ export const authOptions: NextAuthConfig = {
             body: JSON.stringify({
               accessToken: account.access_token,
             }),
+            cache: "no-store",
           });
 
           if (!res.ok) {
